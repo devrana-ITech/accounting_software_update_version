@@ -471,6 +471,7 @@ function save_works(){
 }
 
 
+
 function delete_works(){
 	if(!isset($_POST['id'])) return 0;
 
@@ -486,6 +487,52 @@ function delete_works(){
 
 
 
+function save_voucher(){
+    extract($_POST);
+    $data = "";
+
+    foreach($_POST as $k => $v){
+        // if($k != 'id'){
+        //     $v = $this->conn->real_escape_string($v);
+        //     if(!empty($data)) $data .= ",";
+        //     $data .= "`{$k}` = '{$v}'";
+        // }
+
+		if(!in_array($k, array('id')) && !is_numeric($k)){
+			if(empty($data)){
+				$data .="$k = '$v'";
+			}else{
+				$data .= ", $k = '$v'";
+			}
+		}
+    }
+
+    if(empty($id)){
+        $sql = "INSERT INTO `voucher_entries` SET {$data}";
+    }else{
+        $sql = "UPDATE `voucher_entries` SET {$data} WHERE id = '{$id}'";
+    }
+
+    $save = $this->conn->query($sql);
+    if($save){
+        return 1;
+    }
+    return 0;
+}
+
+
+function delete_voucher(){
+    if(!isset($_POST['id'])) return 0;
+
+    $id = $this->conn->real_escape_string($_POST['id']);
+
+    $delete = $this->conn->query("DELETE FROM `voucher_entries` WHERE id = '{$id}'");
+
+    if($delete){
+        return 1;
+    }
+    return 0;
+}
 
 
 
@@ -1319,6 +1366,14 @@ switch ($action) {
 	
 	case 'save_journal_3':
 		echo $Master->save_journal_3();
+	break;
+
+	case 'save_voucher':
+		echo $Master->save_voucher();
+	break;
+	
+	case 'delete_voucher':
+		echo $Master->delete_voucher();
 	break;
 	
 	case 'save_journal_dup':
