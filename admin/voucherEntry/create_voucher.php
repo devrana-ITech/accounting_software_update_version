@@ -51,7 +51,7 @@ tr
 <div class="row">
 
 <div class="col-md-2 form-group">
-                Entry Date<input style="background-color: #f0dcf7;" type="date" id="journal_date" name="journal_date" class="form-control form-control-sm form-control-border rounded-0" value="<?= isset($journal_date) ? $journal_date : date("Y-m-d") ?>" required>
+                Entry Date<input style="background-color: #f0dcf7;" type="date" id="journal_date" name="journal_date" class="form-control form-control-sm form-control-border rounded-0" value="<?= isset($meta['journal_date'])  ? $meta['journal_date'] : date("Y-m-d") ?>" required>
 				
             </div>
 
