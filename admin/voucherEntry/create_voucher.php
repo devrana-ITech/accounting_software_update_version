@@ -65,8 +65,8 @@ tr
 
             <div class="col-md-2 form-group">
 				Source of Fund<br>
-				<select id="source_fund" name="source_fund" class="from-control form-control-sm" required>
-                    <option value="" disabled selected>Please select here</option>
+				<select id="source_fund" name="source_fund" class="from-control form-control-sm select2" required>
+                    <option value="" disabled selected></option>
 					<option value="wb">World Bank</option>
 					<option value="gob">GoB</option>
                 </select>
@@ -74,10 +74,10 @@ tr
 			
 			
 			<div class="col-md-2 form-group">
-                Fund Type<br><select id="dli_type" name="dli_type" class="from-control form-control-sm" required>
-                    <option value="" disabled selected>Please select here</option>
+                Fund Type<br><select id="dli_type" name="dli_type" class="from-control form-control-sm select2" required>
+                    <option value="" disabled selected></option>
 					<option value="DLI">DLI</option>
-					<option value="NON-DLI">NON-DLI</option>
+					<option value="NON-DLI">Non-Dli</option>
                 </select>
             </div>
 
@@ -86,7 +86,7 @@ tr
 
             <div class="col-md-6 form-group">
                 Component No<br><select id="component_number" name="component_number" class="from-control form-control-sm select2" data-width="auto" required>				
-                    <option value="" disabled selected>Please select here</option>
+                    <option value="" disabled selected></option>
                     <?php 
                     $components = $conn->query("SELECT * FROM `tbl_component`");
                     while($comp = $components->fetch_assoc()):
@@ -97,7 +97,7 @@ tr
             </div>
 			<div class="col-md-6 form-group">
                 Category No<br><select id="category_number" name="category_number" class="from-control form-control-sm select2" data-width="auto" required>
-                    <option value="" disabled selected>Please select here</option>
+                    <option value="" disabled selected></option>
                     <?php 
                     $components = $conn->query("SELECT * FROM `tbl_category`");
                     while($comp = $components->fetch_assoc()):
@@ -111,7 +111,7 @@ tr
         <div class="row">
 			<div class="col-md-4 form-group">
                 Payee Name<select id="payee_name" name="payee_name" class="from-control form-control-sm select2" data-width="auto" required>
-                    <option value="" disabled selected>Please select here</option>
+                    <option value="" disabled selected></option>
                     <?php 
                     $accounts = $conn->query("SELECT * FROM `payee` order by `payee_name` asc ");
                     while($row = $accounts->fetch_assoc()):
@@ -154,7 +154,7 @@ tr
             </div>
 			<div class="col-md-2 form-group">
                 Package No.<select id="pkg_number" name="pkg_number" class="from-control form-control-sm select2" data-width="auto">
-                    <option value="" disabled selected>Please select here</option>
+                    <option value="" disabled selected></option>
                     <?php 
                     $accounts = $conn->query("SELECT * FROM `pkg` order by `pack_name` asc ");
                     while($row = $accounts->fetch_assoc()):
@@ -166,14 +166,14 @@ tr
 			<div class="col-md-2 form-group">
 				Expenditure Type<br>
 				<select id="exp_type" name="exp_type" class="from-control form-control-sm select2" data-width="auto" required>
-					<<option value="" disabled selected>Please select here</option>
+					<<option value="" disabled selected></option>
                     <option value="1" <?= isset($meta['exp_type']) && $meta['exp_type'] == 1 ? "selected" : "" ?>>Prior Review</option>
 					<option value="2" <?= isset($meta['exp_type']) && $meta['exp_type'] == 2 ? "selected" : "" ?>>Post Review</option>
                 </select>
             </div>
 			<div class="col-md-2 form-group">
                 Expenditure Group<select id="exp_group" name="exp_group" class="from-control form-control-sm select2" data-width="auto" required>
-                    <option value="" disabled selected>Please select here</option>
+                    <option value="" disabled selected></option>
                     <?php 
                     $accounts = $conn->query("SELECT * FROM `exp_group`");
                     while($row = $accounts->fetch_assoc()):
@@ -185,7 +185,7 @@ tr
         </div>
        <div class="row">
             <div class="form-group col-md-5">Account-Economic Code (Dr)<select id="account_id" name="account_id" class="from-control form-control-sm select2" required>>
-                    <option value="" disabled selected>Please select here</option>
+                    <option value="" disabled selected></option>
                     <?php 
                     $accounts = $conn->query("SELECT * FROM `account_list` where delete_flag = 0 and `status` = 1 order by `acc_code` asc ");
                     while($row = $accounts->fetch_assoc()):
@@ -202,7 +202,7 @@ tr
             </div>
 
             <div class="form-group col-md-2">Bank/Cash (Cr)<select id="gr_id" name="gr_id" class="from-control form-control-sm select2" required>
-                    <option value="" disabled selected>Please select here</option>
+                    <option value="" disabled selected></option>
                     <?php 
                     $groups = $conn->query("SELECT * FROM `account_list` where id >= 51 and id <= 52 order by `name` asc ");
                     while($row = $groups->fetch_assoc()):
@@ -245,6 +245,16 @@ tr
 
     $('#gross_amt').val(total.toFixed(2));
 }
+
+$(document).ready(function() {
+    $('.select2').select2({
+        placeholder: 'Please select here',
+        allowClear: true,
+        width: '100%'
+    });
+});
+
+
 </script>
 
 <script>

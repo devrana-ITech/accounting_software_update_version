@@ -487,38 +487,45 @@ function delete_works(){
 
 
 
+
 function save_voucher(){
+
     extract($_POST);
+
     $data = "";
 
     foreach($_POST as $k => $v){
-        // if($k != 'id'){
-        //     $v = $this->conn->real_escape_string($v);
-        //     if(!empty($data)) $data .= ",";
-        //     $data .= "`{$k}` = '{$v}'";
-        // }
 
-		if(!in_array($k, array('id')) && !is_numeric($k)){
-			if(empty($data)){
-				$data .="$k = '$v'";
-			}else{
-				$data .= ", $k = '$v'";
-			}
-		}
+        if(!in_array($k, array('id')) && !is_numeric($k)){
+
+            // Escape special characters
+            $v = $this->conn->real_escape_string($v);
+
+            if(empty($data)){
+                $data .= "`$k` = '$v'";
+            }else{
+                $data .= ", `$k` = '$v'";
+            }
+        }
     }
 
     if(empty($id)){
         $sql = "INSERT INTO `voucher_entries` SET {$data}";
     }else{
-        $sql = "UPDATE `voucher_entries` SET {$data} WHERE id = '{$id}'";
+        $sql = "UPDATE `voucher_entries` SET {$data} WHERE id = '".(int)$id."'";
     }
 
     $save = $this->conn->query($sql);
+
     if($save){
         return 1;
+    }else{
+        error_log("Voucher Save Error: " . $this->conn->error);
+        error_log("Voucher SQL: " . $sql);
+        return 0;
     }
-    return 0;
 }
+
 
 
 function delete_voucher(){
