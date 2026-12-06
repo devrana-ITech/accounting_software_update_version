@@ -77,7 +77,7 @@ tr
                 Fund Type<br><select id="dli_type" name="dli_type" class="from-control form-control-sm select2" required>
                     <option value="" disabled selected></option>
 					<option value="DLI">DLI</option>
-					<option value="NON-DLI">Non-Dli</option>
+					<option value="Non-DLI">Non-DLI</option>
                 </select>
             </div>
 
