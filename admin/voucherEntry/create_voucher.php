@@ -67,8 +67,8 @@ tr
 				Source of Fund<br>
 				<select id="source_fund" name="source_fund" class="from-control form-control-sm select2" required>
                     <option value="" disabled selected></option>
-					<option value="wb">World Bank</option>
-					<option value="gob">GoB</option>
+					<option value="wb" <?= (isset($meta['source_fund']) && $meta['source_fund'] == 'wb') ? 'selected' : '' ?>>World Bank</option>
+					<option value="gob" <?= (isset($meta['source_fund']) && $meta['source_fund'] == 'gob') ? 'selected' : '' ?>>GoB</option>
                 </select>
             </div>
 			
@@ -76,8 +76,8 @@ tr
 			<div class="col-md-2 form-group">
                 Fund Type<br><select id="dli_type" name="dli_type" class="from-control form-control-sm select2" required>
                     <option value="" disabled selected></option>
-					<option value="DLI">DLI</option>
-					<option value="Non-DLI">Non-DLI</option>
+					<option value="DLI" <?= (isset($meta['dli_type']) && $meta['dli_type'] == 'DLI') ? 'selected' : '' ?>>DLI</option>
+					<option value="Non-DLI" <?= (isset($meta['dli_type']) && $meta['dli_type'] == 'Non-DLI') ? 'selected' : '' ?>>Non-DLI</option>
                 </select>
             </div>
 
