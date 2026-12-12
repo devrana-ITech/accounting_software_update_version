@@ -50,24 +50,24 @@
                       </a>
                     </li>
 
-					<li class="nav-item">
-                      <a href="<?php echo base_url ?>admin/?page=voucherEntry" class="nav-link text-light nav-voucherEntry">
+					<!-- <li class="nav-item">
+                      <a href="<?php // echo base_url ?>admin/?page=voucherEntry" class="nav-link text-light nav-voucherEntry">
                         <i class="nav-icon fas fa-book"></i>
                         <p>
                           Voucher Entries
                         </p>
                       </a>
-                    </li>
+                    </li> -->
 
-					<!-- <li class="nav-item">
+					 <li class="nav-item">
                       <a href="<?php // echo  base_url ?>admin/?page=journalsVoucher" class="nav-link text-light nav-journalsVoucher">
                         <i class="nav-icon fas fa-book"></i>
                         <p>
                           Journal Entries
                         </p>
                       </a>
-                    </li> -->
-					<!-- <li class="nav-item">
+                    </li> 
+					 <li class="nav-item">
                       <a href="<?php // echo base_url ?>admin/?page=govVoucher" class="nav-link text-light nav-govVoucher">
                         <i class="nav-icon fas fa-book"></i>
                         <p>
@@ -114,7 +114,7 @@
                           Planned Fund Entries
                         </p>
                       </a>
-                    </li> -->
+                    </li> 
 					<li class="nav-item">
                       <a href="<?php echo base_url ?>admin/?page=payee" class="nav-link text-light nav-payee">
                         <i class="nav-icon fas fa-book"></i>
@@ -123,14 +123,14 @@
                         </p>
                       </a>
                     </li>
-                    <!-- <li class="nav-item">
+                     <li class="nav-item">
                       <a href="<?php // echo base_url ?>admin/?page=journalsDLINonDLI" class="nav-link text-light nav-journalsDLINonDLI">
                         <i class="nav-icon fas fa-book"></i>
                         <p>
                           DLI-NonDLI Adjustment
                         </p>
                       </a>
-                    </li> -->
+                    </li> 
 
                      <li class="nav-header">Procurement</li>
 
@@ -181,7 +181,7 @@
                       </a>
                     </li>
 					
-					<!-- <li class="nav-item">
+					 <li class="nav-item">
                       <a href="<?php // echo base_url ?>admin/?page=report" class="nav-link text-light nav-report">
                         <i class="nav-icon fas fa-book"></i>
                         <p>
@@ -196,7 +196,7 @@
                           VAT & IT
                         </p>
                       </a>
-                    </li> -->
+                    </li> 
 					<li class="nav-item">
                       <a href="<?php echo base_url ?>admin/?page=summary" class="nav-link text-light nav-summary">
                         <i class="nav-icon fas fa-book"></i>
