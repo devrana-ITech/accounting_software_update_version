@@ -41,14 +41,14 @@
                       </a>
                     </li>
 
-					<!-- <li class="nav-item">
-                      <a href="<?php // echo base_url ?>admin/?page=journalsDebitVoucher" class="nav-link text-light nav-journalsDebitVoucher">
+					<li class="nav-item">
+                      <a href="<?php  echo base_url ?>admin/?page=journalsDebitVoucher" class="nav-link text-light nav-journalsDebitVoucher">
                         <i class="nav-icon fas fa-book"></i>
                         <p>
                           Debit Voucher Entries
                         </p>
                       </a>
-                    </li> -->
+                    </li>
 
 					<li class="nav-item">
                       <a href="<?php echo base_url ?>admin/?page=voucherEntry" class="nav-link text-light nav-voucherEntry">

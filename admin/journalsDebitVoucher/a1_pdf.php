@@ -377,7 +377,7 @@ while($row_item = $item_list->fetch_assoc()){
 	if ($journals->num_rows > 0){
 		while($row = $journals->fetch_assoc()){
 		   if ($row['Crt'] != 0) {
-				$data .= '<tr><td class="cl1" style="padding: 3px;">'.$item_name.'</td>';
+				$data .= '<tr><td class="cl1" sূtyle="padding: 3px;">'.$item_name.'</td>';
 				$data .= '<td class="cl2" style="padding: 3px;">'.number_format($row['Crt']/1000000, 2).'</td>';
 				$data .= '<td class="cl3" style="padding: 3px;">'.number_format($row['Crt']/1000000, 2).'</td>';
 				$total_qtr_exp = $total_qtr_exp + $row['Crt'];

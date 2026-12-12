@@ -62,18 +62,19 @@
 		<table class="table table-bordered table-hover table-striped">
 				<colgroup>
 					<col width="5%">
-					<col width="12%">
-					<col width="7%">
+					<col width="9%">
+					<col width="6%">
+					<col width="5%">
+					<col width="6%">
+					<col width="6%">
+					<col width="6%">
+					<col width="6%">
+					<col width="6%">
+					<col width="6%">
+					<col width="11%">
 					<col width="8%">
-					<col width="6%">
-					<col width="6%">
-					<col width="6%">
-					<col width="6%">
-					<col width="6%">
-					<col width="6%">
 					<col width="12%">
-					<col width="12%">
-					<col width="8%">
+					<col width="6%">
 				</colgroup>
 				<thead>
 					<tr class="bg-gradient-primary text-light">
@@ -89,6 +90,7 @@
 						<th class="text-center">Commission</th>
 						<th class="text-center">Gross Amount</th>
 						<th class="text-center">Dollar</th>
+						<th class="text-center">Comment</th>
 						<th class="text-center">Action</th>
 					</tr>
 				</thead>
@@ -111,6 +113,7 @@
 							<td class="text-center"><?php echo $row['comm_deduction'] ?></td>
 							<td class="text-center"><?php echo $row['gross_amt'] ?></td>
 							<td class="text-center"><?php echo $row['dollar'] ?></td>
+							<td class="text-center"><?php echo $row['comment'] ?></td>
 							
 							
 							<td align="center">

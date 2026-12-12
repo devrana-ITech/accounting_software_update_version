@@ -158,14 +158,11 @@ tr
                     <?php endwhile; ?>
                 </select>
             </div>
-			
-			
-			
 			<div class="col-md-2 form-group">
-                Gross Amount<input style="background-color: #f0dcf7;" type="number" id="gross_amt" name="gross_amt" class="form-control form-control-sm rounded-0" value="<?= isset($gross_amt) ? $gross_amt : "" ?>" onkeyup="net_pay()" required>
+                Net Amount<input style="background-color: #f0dcf7;" type="number" id="net_amt" name="net_amt" class="form-control form-control-sm rounded-0" value="<?= isset($net_amt) ? $net_amt : "0" ?>" onkeyup="net_pay()" required>
             </div>
 			<div class="col-md-2 form-group">
-                Dollar<input style="background-color: #f0dcf7;" type="number" id="dollar" name="dollar" class="form-control form-control-sm rounded-0" value="<?= isset($dollar) ? $dollar : "" ?>"  required>
+                Dollar<input style="background-color: #f0dcf7;" type="number" id="dollar" name="dollar" class="form-control form-control-sm rounded-0" value="<?= isset($dollar) ? $dollar : "0" ?>"  required>
             </div>
 			<div class="col-md-2 form-group">
                 VAT Deduction<input style="background-color: #f0dcf7;" type="number" id="vat_deduction" name="vat_deduction" class="form-control form-control-sm rounded-0" value="<?= isset($vat_deduction) ? $vat_deduction : "0" ?>" onkeyup="net_pay()" required>
@@ -224,7 +221,7 @@ tr
             </div>
         </div>
         <div class="row">
-            <div class="form-group col-md-5">
+            <div class="form-group col-md-4">
                 Account-Economic Code (Dr)<select id="account_id" class="from-control form-control-sm select2" data-width="auto">
                     <option value="" disabled selected></option>
                     <?php 
@@ -258,11 +255,16 @@ tr
                 Credit<input style="background-color: #f0dcf7; font-size: 18px; width: 100%;" type="number" step="any" id="credit" class="form-control form-control-sm rounded-0" value="" onkeyup="sync()">
 				<input type="hidden" id="group_idcredit" value="1">
             </div>
-			<div class="form-group col-md-1">
+            <div class="col-md-2 form-group">
+                Gross Amount<input style="background-color: #f0dcf7;" type="number" id="gross_amt" name="gross_amt" class="form-control form-control-sm rounded-0" value="" onkeyup="sync()">
+            </div>
+            <div class="col-md-12 form-group">
+                Comment <textarea style="background-color: #f0dcf7;" type="text" id="comment" name="comment" class="form-control form-control-sm rounded-0"><?= isset($comment) ? $comment : "" ?></textarea>
+            </div>
+			<div class="form-group col-md-1 ml-auto">
                 <button style="width: 100%; margin-top: 23px;" class="btn btn-default bg-gradient-navy btn-flat btn-sm" id="add_to_list" type="button"><i class="fa fa-plus"></i> Add</button>
             </div>
         </div>
-		
         <table id="account_list" class="table table-stripped table-bordered">
             <colgroup>
                 <col width="5%">
@@ -365,18 +367,27 @@ updateDliType();
 		  */
 		}
 	
-	function net_pay(){
-		var netpay = document.getElementById('debit');
-		var n2 = document.getElementById('credit');
-		var gross_amt = $('#gross_amt').val();
-		var vat_deduction = $('#vat_deduction').val();
-		var it_deduction = $('#it_deduction').val();
-		var sc_deduction = $('#sc_deduction').val();
-		var security_deduction = $('#security_deduction').val();
-		var comm_deduction = $('#comm_deduction').val();
-		netpay.value = gross_amt - vat_deduction - it_deduction - sc_deduction - security_deduction - comm_deduction;
-		n2.value = netpay.value;
-	}
+
+function net_pay() {
+    var netpay = document.getElementById('debit');
+    var n2 = document.getElementById('credit');
+    var gross_amt = document.getElementById('gross_amt');
+
+    var net_amt = parseFloat($('#net_amt').val()) || 0;
+    var vat_deduction = parseFloat($('#vat_deduction').val()) || 0;
+    var it_deduction = parseFloat($('#it_deduction').val()) || 0;
+    var sc_deduction = parseFloat($('#sc_deduction').val()) || 0;
+    var security_deduction = parseFloat($('#security_deduction').val()) || 0;
+    var comm_deduction = parseFloat($('#comm_deduction').val()) || 0;
+
+    var total = net_amt + vat_deduction + it_deduction +
+                sc_deduction + security_deduction + comm_deduction;
+
+    netpay.value = total.toFixed(2);
+    n2.value = total.toFixed(2);
+    gross_amt.value = total.toFixed(2);
+}
+
 	/*
 	const tableEl = document.getElementById("account_list");
 	function onDeleteRow(e) {

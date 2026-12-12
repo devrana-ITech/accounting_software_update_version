@@ -8,6 +8,30 @@ if(isset($_GET['id'])){
     }
 }
 
+
+$val = $_settings->userdata('year_id');
+$qry_year = $conn->query("SELECT max(voucher_number) as vn FROM `voucher_entries` where year_id = '$val' and journal_type = 'dv'");
+if($qry_year->num_rows > 0){
+        $res1 = $qry_year->fetch_array();
+        foreach($res1 as $k1 => $v1){
+            $$k1 = $v1;
+		$v1 = $v1 + 1;
+        }
+    }
+
+
+$v_num = $conn->query("SELECT max(voucher_number) as vn FROM `voucher_entries` where year_id = '$val' and journal_type = 'jv'");
+if($v_num->num_rows > 0){
+        $res1 = $v_num->fetch_array();
+        foreach($res1 as $key1 => $value1){
+            $$key1 = $value1;
+		$value1 = $value1 + 1;
+        }
+    }
+
+  
+           
+
 ?>
 
 <style>
@@ -47,12 +71,15 @@ tr
 <div class="container-fluid">
     <form action="" id="manage-entry">
         <input type="hidden" name="id" value="<?= isset($meta['id']) ? $meta['id'] : '' ?>">
+        <input type="hidden" name="journal_type" value="dv">
+		<input type="hidden" name="new" id="new" value="0">
+        <!-- <input type="hidden" name="account_id[]" value="1"> -->
+        <input type="hidden" name="group_id[]" >
+        <input type="hidden" name="amount[]" >
     
-<div class="row">
-
-<div class="col-md-2 form-group">
+        <div class="row">
+        <div class="col-md-2 form-group">
                 Entry Date<input style="background-color: #f0dcf7;" type="date" id="journal_date" name="journal_date" class="form-control form-control-sm form-control-border rounded-0" value="<?= isset($meta['journal_date'])  ? $meta['journal_date'] : date("Y-m-d") ?>" required>
-				
             </div>
 
             <div class="col-md-2 form-group">
@@ -183,8 +210,14 @@ tr
                 </select>
             </div>
         </div>
+
+
+
+
+
+
        <div class="row">
-            <div class="form-group col-md-5">Account-Economic Code (Dr)<select id="account_id" name="account_id" class="from-control form-control-sm select2" required>>
+            <div class="form-group col-md-5">Account-Economic Code (Dr)<select id="account_id" name="account_id[]" class="from-control form-control-sm select2" required>>
                     <option value="" disabled selected></option>
                     <?php 
                     $accounts = $conn->query("SELECT * FROM `account_list` where delete_flag = 0 and `status` = 1 order by `acc_code` asc ");
@@ -200,6 +233,12 @@ tr
                     <?php endwhile; ?>
                 </select>
             </div>
+
+
+
+
+
+            
 
             <div class="form-group col-md-2">Bank/Cash (Cr)<select id="gr_id" name="gr_id" class="from-control form-control-sm select2" required>
                     <option value="" disabled selected></option>
@@ -226,6 +265,9 @@ tr
             <div class="col-md-2 form-group">
                 Dollar<input style="background-color: #f0dcf7;" type="number" id="dollar" name="dollar" class="form-control form-control-sm rounded-0" value="<?= isset($meta['dollar'])  ? $meta['dollar'] : "0" ?>"  required>
             </div>
+            </div>
+            <div class="col-md-12 form-group">
+                Comment <textarea style="background-color: #f0dcf7;" type="text" id="comment" name="comment" class="form-control form-control-sm rounded-0"><?= isset($meta['comment']) ? htmlspecialchars($meta['comment']) : "" ?></textarea>
             </div>
         </div>
     </form>
@@ -259,25 +301,51 @@ $(document).ready(function() {
 
 <script>
 $(document).ready(function(){
+
     $('#manage-entry').submit(function(e){
         e.preventDefault();
+
         start_loader();
+
         $.ajax({
             url: _base_url_ + "classes/Master.php?f=save_voucher",
+            type: 'POST',
             data: new FormData(this),
+            dataType: 'json',
             cache: false,
             contentType: false,
             processData: false,
-            method: 'POST',
-            success: function(res){
-                if(res == 1){
+
+            success: function(resp){
+
+                console.log(resp);
+
+                if(resp.status == 'success'){
+                    alert(resp.msg);
                     location.reload();
                 }else{
-                    alert("Failed to save");
+                    alert(resp.msg + "\nError: " + (resp.error || resp.err || 'Unknown error'));
                 }
+
+                end_loader();
+            },
+
+            error: function(xhr, status, error){
+
+                console.log(xhr.responseText);
+                console.log(error);
+
+                alert(
+                    "AJAX Error!\n" +
+                    "Status: " + status + "\n" +
+                    "Error: " + error + "\n" +
+                    xhr.responseText
+                );
+
                 end_loader();
             }
-        })
-    })
-})
+        });
+    });
+
+});
 </script>

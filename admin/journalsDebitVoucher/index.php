@@ -71,8 +71,10 @@ function format_num($number){
 					<col width="10%">
 					<col width="6%">
 					<col width="14%">
+					<col width="10%">
 					<col width="16%">
 					<col width="49%">
+					<col width="10%">
 					<col width="10%"> 
 				</colgroup>
 				<thead>
@@ -80,6 +82,7 @@ function format_num($number){
 						<th style="background: #faefe3; text-align: center;">Date</th>
 				    	<th style="background: #faefe3; text-align: center;">V. No</th>
 						<th style="background: #faefe3; text-align: center;">F Type</th>
+						<th style="background: #faefe3; text-align: center;">Net Amt</th>
 						<th style="background: #faefe3; text-align: center;">Gross Amt etc.</th>
 						<th class="p-0" style="background: #faefe3;">
 							<div class="d-flex w-100">
@@ -88,7 +91,7 @@ function format_num($number){
 								<div class="col-3 border" style="text-align: right;">Credit</div>
 							</div>
 						</th>
-				<!--		<th>Encoded By</th>   -->
+						<th style="background: #faefe3; text-align: center;">Comment</th>  
 						<th style="text-align: center; background: #faefe3;">Action</th>  
 					</tr>
 				</thead>
@@ -112,6 +115,7 @@ function format_num($number){
 						<td class="text-center"><?= date("M d, Y", strtotime($row['journal_date'])) ?></td>
 						<td class="text-center"><?= $row['voucher_number'] ?></td>
 						<td class="text-center"><?= $row['dli_type'] ?><br>Component - <?= $row['component_number'] ?></td>
+						<td class="text-center"><?= $row['net_amt'] ?></td>
 						
 						<?php
 						  $vat = "";
@@ -168,6 +172,8 @@ function format_num($number){
 								<div class="col-2 border"></div> -->
 							</div>
 						</td>
+
+						<td class="text-center"><?= $row['comment'] ?></td>
 		
 					<td class="text-center">
 							<button type="button" class="btn btn-flat btn-default btn-sm dropdown-toggle dropdown-icon" data-toggle="dropdown">

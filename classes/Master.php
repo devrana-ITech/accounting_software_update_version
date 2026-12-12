@@ -488,43 +488,266 @@ function delete_works(){
 
 
 
+// function save_voucher(){
+// if(empty($_POST['id'])){
+// 			$prefix = date("Ym-");
+// 			$code = sprintf("%'.05d",1);
+// 			while(true){
+// 				$check = $this->conn->query("SELECT * FROM `voucher_entries` where `code` = '{$prefix}{$code}' ")->num_rows;
+// 				if($check > 0){
+// 					$code = sprintf("%'.05d",ceil($code) + 1);
+// 				}else{
+// 					break;
+// 				}
+// 			}
+// 			$_POST['code'] = $prefix.$code;
+// 			$_POST['user_id'] = $this->settings->userdata('id');
+// 			$_POST['year_id'] = $this->settings->userdata('year_id');
+// 		}
+// 		extract($_POST);
+// 		$data = "";
+// 		foreach($_POST as $k =>$v){
+// 			if(!in_array($k,array('id'))  && !is_array($_POST[$k])){
+// 				if(!is_numeric($v) && !is_null($v))
+// 					$v = $this->conn->real_escape_string($v);
+// 				if(!empty($data)) $data .=",";
+// 				if(!is_null($v))
+// 				$data .= " `{$k}`='{$v}' ";
+// 				else
+// 				$data .= " `{$k}`= NULL ";
+// 			}
+// 		}
+// 		if(empty($id)){
+// 			$sql = "INSERT INTO `voucher_entries` set {$data} ";
+// 		}else{
+// 			$sql = "UPDATE `voucher_entries` set {$data} where id = '{$id}' ";
+// 		}
+// 		$save = $this->conn->query($sql);
+// 		if($save){
+// 			$jid = !empty($id) ? $id : $this->conn->insert_id;
+// 			$data = "";
+// 			$this->conn->query("DELETE FROM `journal_items` where journal_id = '{$jid}'");
+// 			foreach($account_id as $k=>$v){
+// 				if(!empty($data)) $data .=", ";
+// 				$data .= "('{$jid}','{$v}','{$group_id[$k]}','{$amount[$k]}')";
+// 			}
+// 			if(!empty($data)){
+// 				$sql = "INSERT INTO `journal_items` (`journal_id`,`account_id`,`group_id`,`amount`) VALUES {$data}";
+// 				$save2 = $this->conn->query($sql);
+// 				if($save2){
+// 					$resp['status'] = 'success';
+// 					if(empty($id)){
+// 						$resp['msg'] = " Journal Entry has successfully added.";
+// 					}else
+// 						$resp['msg'] = " Journal Entry has been updated successfully.";
+// 				}else{
+// 					$resp['status'] = 'failed';
+// 					if(empty($id)){
+// 						$resp['msg'] = " Journal Entry has failed to save.";
+// 						$this->conn->query("DELETE FROM `voucher_entries` where id = '{$jid}'");
+// 					}else
+// 						$resp['msg'] = " Journal Entry has failed to update.";
+// 					$resp['error'] = $this->conn->error;
+// 				}
+// 			}else{
+// 				$resp['status'] = 'failed';
+// 				if(empty($id)){
+// 					$resp['msg'] = " Journal Entry has failed to save.";
+// 					$this->conn->query("DELETE FROM `voucher_entries` where id = '{$jid}'");
+// 				}else
+// 					$resp['msg'] = " Journal Entry has failed to update.";
+// 				$resp['error'] = "Journal Items is empty";
+// 			}
+// 		}else{
+// 			$resp['status'] = 'failed';
+// 			$resp['msg'] = "An error occured.";
+// 			$resp['err'] = $this->conn->error."[{$sql}]";
+// 		}
+// 		if($resp['status'] =='success')
+// 			$this->settings->set_flashdata('success',$resp['msg']);
+// 		return json_encode($resp);
+// 	}
+
+
+
 function save_voucher(){
 
-    extract($_POST);
+    $resp = [
+        'status' => 'failed',
+        'msg' => 'Failed to save voucher'
+    ];
 
-    $data = "";
+    $id = isset($_POST['id']) ? (int)$_POST['id'] : 0;
 
-    foreach($_POST as $k => $v){
+    // Journal Items Validation
+    $account_id = $_POST['account_id'] ?? [];
+    $group_id   = $_POST['group_id'] ?? [];
+    $amount     = $_POST['amount'] ?? [];
 
-        if(!in_array($k, array('id')) && !is_numeric($k)){
+	echo json_encode([
+    'account_id' => $_POST['account_id'] ?? 'NOT FOUND',
+    'group_id'   => $_POST['group_id'] ?? 'NOT FOUND',
+    'amount'     => $_POST['amount'] ?? 'NOT FOUND',
+    'post_data'  => $_POST
+]);
 
-            // Escape special characters
-            $v = $this->conn->real_escape_string($v);
+exit;
 
-            if(empty($data)){
-                $data .= "`$k` = '$v'";
+    if(
+        !is_array($account_id) ||
+        !is_array($group_id) ||
+        !is_array($amount) ||
+        empty($account_id) ||
+        count($account_id) != count($group_id) ||
+        count($account_id) != count($amount)
+    ){
+        $resp['msg'] = 'Journal Items data missing or mismatched.';
+        return json_encode($resp);
+    }
+
+    $this->conn->begin_transaction();
+
+    try {
+
+        // Generate Voucher Code
+        if(empty($id)){
+
+            $prefix = date("Ym-");
+            $number = 1;
+
+            do {
+                $code = $prefix . sprintf("%05d", $number);
+
+                $check = $this->conn->query("
+                    SELECT id FROM voucher_entries
+                    WHERE code = '{$code}'
+                ");
+
+                if(!$check){
+                    throw new Exception($this->conn->error);
+                }
+
+                $number++;
+
+            } while($check->num_rows > 0);
+
+            $_POST['code'] = $code;
+            $_POST['user_id'] = $this->settings->userdata('id');
+            $_POST['year_id'] = $this->settings->userdata('year_id');
+        }
+
+        // Main Voucher Data
+        $data = "";
+
+        foreach($_POST as $k => $v){
+
+            if($k == 'id' || is_array($v)){
+                continue;
+            }
+
+            if(!empty($data)){
+                $data .= ",";
+            }
+
+            if($v === null){
+                $data .= " `{$k}` = NULL ";
             }else{
-                $data .= ", `$k` = '$v'";
+                $v = $this->conn->real_escape_string((string)$v);
+                $data .= " `{$k}` = '{$v}' ";
             }
         }
+
+        // Insert or Update
+        if(empty($id)){
+
+            $sql = "INSERT INTO `voucher_entries` SET {$data}";
+
+        }else{
+
+            $sql = "UPDATE `voucher_entries`
+                    SET {$data}
+                    WHERE id = '{$id}'";
+        }
+
+        if(!$this->conn->query($sql)){
+            throw new Exception($this->conn->error);
+        }
+
+        $jid = !empty($id) ? $id : $this->conn->insert_id;
+
+        // Delete Old Journal Items
+        if(!$this->conn->query("
+            DELETE FROM `journal_items`
+            WHERE journal_id = '{$jid}'
+        ")){
+            throw new Exception($this->conn->error);
+        }
+
+        // Insert New Journal Items
+        $values = [];
+
+        foreach($account_id as $k => $v){
+
+            if(
+                !isset($group_id[$k]) ||
+                !isset($amount[$k]) ||
+                $v === ''
+            ){
+                throw new Exception("Invalid Journal Item at row " . ($k + 1));
+            }
+
+            $account = (int)$v;
+            $group = (int)$group_id[$k];
+
+            $amt = $this->conn->real_escape_string(
+                (string)$amount[$k]
+            );
+
+            $values[] = "(
+                '{$jid}',
+                '{$account}',
+                '{$group}',
+                '{$amt}'
+            )";
+        }
+
+        if(empty($values)){
+            throw new Exception("Journal Items are empty.");
+        }
+
+        $sql = "INSERT INTO `journal_items`
+                (`journal_id`, `account_id`, `group_id`, `amount`)
+                VALUES " . implode(',', $values);
+
+        if(!$this->conn->query($sql)){
+            throw new Exception($this->conn->error);
+        }
+
+        // Commit
+        $this->conn->commit();
+
+        $resp['status'] = 'success';
+
+        $resp['msg'] = empty($id)
+            ? 'Voucher has been successfully added.'
+            : 'Voucher has been successfully updated.';
+
+        $this->settings->set_flashdata('success', $resp['msg']);
+
+    } catch(Exception $e){
+
+        $this->conn->rollback();
+
+        $resp['status'] = 'failed';
+        $resp['msg'] = 'Voucher save failed.';
+        $resp['error'] = $e->getMessage();
     }
 
-    if(empty($id)){
-        $sql = "INSERT INTO `voucher_entries` SET {$data}";
-    }else{
-        $sql = "UPDATE `voucher_entries` SET {$data} WHERE id = '".(int)$id."'";
-    }
-
-    $save = $this->conn->query($sql);
-
-    if($save){
-        return 1;
-    }else{
-        error_log("Voucher Save Error: " . $this->conn->error);
-        error_log("Voucher SQL: " . $sql);
-        return 0;
-    }
+    return json_encode($resp);
 }
+
+
+
 
 
 
@@ -856,19 +1079,19 @@ function delete_voucher(){
 		$voucher_num_jv = $voucher_number;
 		
 		if (($flag_vat === 1) && ($flag_it === 1) && ($flag_sc === 1)) 
-			$sql_2 = "INSERT INTO `journal_entries`(`journal_type`, `new`, `debit_count`, `credit_count`, `journal_date`, `voucher_number`, `description`, `source_fund`, `dli_type`, `component_number`, `category_number`, `payee_name`, `gross_amt`, `vat_deduction`, `it_deduction`, `sc_deduction`, `security_deduction`, `chq_number`, `pkg_number`, `exp_type`, `exp_group`, `code`, `user_id`, `year_id`) VALUES ('dv', '0', '111', '1', '{$journal_date}', '{$voucher_number}', '{$description}', '{$source_fund}', '{$dli_type}','{$component_number}','{$category_number}','13','{$amt_vatitsc}','{$vat_deduction}','{$it_deduction}','{$sc_deduction}','{$security_deduction}','{$chq_number_tax}','{$pkg_number}','{$exp_type}', '{$exp_group}','{$code1}','{$user_id}', '{$year_id}' ) ";
+			$sql_2 = "INSERT INTO `journal_entries`(`journal_type`, `new`, `debit_count`, `credit_count`, `journal_date`, `voucher_number`, `description`, `source_fund`, `dli_type`, `component_number`, `category_number`, `payee_name`, `gross_amt`, `net_amt`, `vat_deduction`, `it_deduction`, `sc_deduction`, `security_deduction`, `chq_number`, `pkg_number`, `exp_type`, `exp_group`, `code`, `comment`, `user_id`, `year_id`) VALUES ('dv', '0', '111', '1', '{$journal_date}', '{$voucher_number}', '{$description}', '{$source_fund}', '{$dli_type}','{$component_number}','{$category_number}','13','{$amt_vatitsc}','{$net_amt}','{$vat_deduction}','{$it_deduction}','{$sc_deduction}','{$security_deduction}','{$chq_number_tax}','{$pkg_number}','{$exp_type}', '{$exp_group}','{$code1}', '{$comment}', '{$user_id}', '{$year_id}' ) ";
 		else if (($flag_vat === 1) && ($flag_it === 1)) 
-				$sql_2 = "INSERT INTO `journal_entries`(`journal_type`, `new`, `debit_count`, `credit_count`, `journal_date`, `voucher_number`, `description`, `source_fund`, `dli_type`, `component_number`, `category_number`, `payee_name`, `gross_amt`, `vat_deduction`, `it_deduction`, `sc_deduction`, `security_deduction`, `chq_number`, `pkg_number`, `exp_type`, `exp_group`, `code`, `user_id`, `year_id`) VALUES ('dv', '0', '11', '1', '{$journal_date}', '{$voucher_number}', '{$description}', '{$source_fund}', '{$dli_type}','{$component_number}','{$category_number}','13','{$amt_vatit}','{$vat_deduction}','{$it_deduction}','{$sc_deduction}','{$security_deduction}','{$chq_number_tax}','{$pkg_number}','{$exp_type}', '{$exp_group}','{$code1}','{$user_id}', '{$year_id}' ) ";
+				$sql_2 = "INSERT INTO `journal_entries`(`journal_type`, `new`, `debit_count`, `credit_count`, `journal_date`, `voucher_number`, `description`, `source_fund`, `dli_type`, `component_number`, `category_number`, `payee_name`, `gross_amt`, `net_amt`, `vat_deduction`, `it_deduction`, `sc_deduction`, `security_deduction`, `chq_number`, `pkg_number`, `exp_type`, `exp_group`, `code`, `comment`, `user_id`, `year_id`) VALUES ('dv', '0', '11', '1', '{$journal_date}', '{$voucher_number}', '{$description}', '{$source_fund}', '{$dli_type}','{$component_number}','{$category_number}','13','{$amt_vatit}','{$net_amt}','{$vat_deduction}','{$it_deduction}','{$sc_deduction}','{$security_deduction}','{$chq_number_tax}','{$pkg_number}','{$exp_type}', '{$exp_group}','{$code1}', '{$comment}', '{$user_id}', '{$year_id}' ) ";
 		else if (($flag_vat === 1) && ($flag_sc === 1)) 
-				$sql_2 = "INSERT INTO `journal_entries`(`journal_type`, `new`, `debit_count`, `credit_count`, `journal_date`, `voucher_number`, `description`, `source_fund`, `dli_type`, `component_number`, `category_number`, `payee_name`, `gross_amt`, `vat_deduction`, `it_deduction`, `sc_deduction`, `security_deduction`, `chq_number`, `pkg_number`, `exp_type`, `exp_group`, `code`, `user_id`, `year_id`) VALUES ('dv', '0', '11', '1', '{$journal_date}', '{$voucher_number}', '{$description}', '{$source_fund}', '{$dli_type}','{$component_number}','{$category_number}','13','{$amt_vatsc}','{$vat_deduction}','{$it_deduction}','{$sc_deduction}','{$security_deduction}', '{$chq_number_tax}','{$pkg_number}','{$exp_type}', '{$exp_group}','{$code1}','{$user_id}', '{$year_id}' ) ";
+				$sql_2 = "INSERT INTO `journal_entries`(`journal_type`, `new`, `debit_count`, `credit_count`, `journal_date`, `voucher_number`, `description`, `source_fund`, `dli_type`, `component_number`, `category_number`, `payee_name`, `gross_amt`, `net_amt`, `vat_deduction`, `it_deduction`, `sc_deduction`, `security_deduction`, `chq_number`, `pkg_number`, `exp_type`, `exp_group`, `code`, `comment`, `user_id`, `year_id`) VALUES ('dv', '0', '11', '1', '{$journal_date}', '{$voucher_number}', '{$description}', '{$source_fund}', '{$dli_type}','{$component_number}','{$category_number}','13','{$amt_vatsc}','{$net_amt}','{$vat_deduction}','{$it_deduction}','{$sc_deduction}','{$security_deduction}', '{$chq_number_tax}','{$pkg_number}','{$exp_type}', '{$exp_group}','{$code1}', '{$comment}', '{$user_id}', '{$year_id}' ) ";
 		else if (($flag_sc === 1) && ($flag_it === 1)) 
-				$sql_2 = "INSERT INTO `journal_entries`(`journal_type`, `new`, `debit_count`, `credit_count`, `journal_date`, `voucher_number`, `description`, `source_fund`, `dli_type`, `component_number`, `category_number`, `payee_name`, `gross_amt`, `vat_deduction`, `it_deduction`, `sc_deduction`, `security_deduction`, `chq_number`, `pkg_number`, `exp_type`, `exp_group`, `code`, `user_id`, `year_id`) VALUES ('dv', '0', '11', '1', '{$journal_date}', '{$voucher_number}', '{$description}', '{$source_fund}', '{$dli_type}','{$component_number}','{$category_number}','13','{$amt_itsc}','{$vat_deduction}','{$it_deduction}','{$sc_deduction}','{$security_deduction}','{$chq_number_tax}','{$pkg_number}','{$exp_type}', '{$exp_group}','{$code1}','{$user_id}', '{$year_id}' ) ";
+				$sql_2 = "INSERT INTO `journal_entries`(`journal_type`, `new`, `debit_count`, `credit_count`, `journal_date`, `voucher_number`, `description`, `source_fund`, `dli_type`, `component_number`, `category_number`, `payee_name`, `gross_amt`, `net_amt`, `vat_deduction`, `it_deduction`, `sc_deduction`, `security_deduction`, `chq_number`, `pkg_number`, `exp_type`, `exp_group`, `code`, `comment`, `user_id`, `year_id`) VALUES ('dv', '0', '11', '1', '{$journal_date}', '{$voucher_number}', '{$description}', '{$source_fund}', '{$dli_type}','{$component_number}','{$category_number}','13','{$amt_itsc}','{$net_amt}','{$vat_deduction}','{$it_deduction}','{$sc_deduction}','{$security_deduction}','{$chq_number_tax}','{$pkg_number}','{$exp_type}', '{$exp_group}','{$code1}', '{$comment}', '{$user_id}', '{$year_id}' ) ";
 		else if ($flag_vat === 1)			
-				$sql_2 = "INSERT INTO `journal_entries`(`journal_type`, `new`, `debit_count`, `credit_count`, `journal_date`, `voucher_number`, `description`, `source_fund`, `dli_type`, `component_number`, `category_number`, `payee_name`, `gross_amt`, `vat_deduction`, `it_deduction`, `sc_deduction`, `security_deduction`, `chq_number`, `pkg_number`, `exp_type`, `exp_group`, `code`, `user_id`, `year_id`) VALUES ('dv', '0', '1', '1', '{$journal_date}', '{$voucher_number}', '{$description}', '{$source_fund}', '{$dli_type}','{$component_number}','{$category_number}','13','{$amt_vat}','{$vat_deduction}','{$it_deduction}','{$sc_deduction}','{$security_deduction}','{$chq_number_tax}','{$pkg_number}','{$exp_type}', '{$exp_group}','{$code1}','{$user_id}', '{$year_id}' ) ";
+				$sql_2 = "INSERT INTO `journal_entries`(`journal_type`, `new`, `debit_count`, `credit_count`, `journal_date`, `voucher_number`, `description`, `source_fund`, `dli_type`, `component_number`, `category_number`, `payee_name`, `gross_amt`, `net_amt`, `vat_deduction`, `it_deduction`, `sc_deduction`, `security_deduction`, `chq_number`, `pkg_number`, `exp_type`, `exp_group`, `code`, `comment`, `user_id`, `year_id`) VALUES ('dv', '0', '1', '1', '{$journal_date}', '{$voucher_number}', '{$description}', '{$source_fund}', '{$dli_type}','{$component_number}','{$category_number}','13','{$amt_vat}','{$net_amt}','{$vat_deduction}','{$it_deduction}','{$sc_deduction}','{$security_deduction}','{$chq_number_tax}','{$pkg_number}','{$exp_type}', '{$exp_group}','{$code1}', '{$comment}','{$user_id}', '{$year_id}' ) ";
 		else if ($flag_it === 1)			
-				$sql_2 = "INSERT INTO `journal_entries`(`journal_type`, `new`, `debit_count`, `credit_count`, `journal_date`, `voucher_number`, `description`, `source_fund`, `dli_type`, `component_number`, `category_number`, `payee_name`, `gross_amt`, `vat_deduction`, `it_deduction`, `sc_deduction`, `security_deduction`, `chq_number`, `pkg_number`, `exp_type`, `exp_group`, `code`, `user_id`, `year_id`) VALUES ('dv', '0', '1', '1', '{$journal_date}', '{$voucher_number}', '{$description}', '{$source_fund}', '{$dli_type}','{$component_number}','{$category_number}','13','{$amt_it}','{$vat_deduction}','{$it_deduction}','{$sc_deduction}','{$security_deduction}','{$chq_number_tax}','{$pkg_number}','{$exp_type}', '{$exp_group}','{$code1}','{$user_id}', '{$year_id}' ) ";
+				$sql_2 = "INSERT INTO `journal_entries`(`journal_type`, `new`, `debit_count`, `credit_count`, `journal_date`, `voucher_number`, `description`, `source_fund`, `dli_type`, `component_number`, `category_number`, `payee_name`, `gross_amt`, `net_amt`, `vat_deduction`, `it_deduction`, `sc_deduction`, `security_deduction`, `chq_number`, `pkg_number`, `exp_type`, `exp_group`, `code`, `comment`, `user_id`, `year_id`) VALUES ('dv', '0', '1', '1', '{$journal_date}', '{$voucher_number}', '{$description}', '{$source_fund}', '{$dli_type}','{$component_number}','{$category_number}','13','{$amt_it}','{$net_amt}','{$vat_deduction}','{$it_deduction}','{$sc_deduction}','{$security_deduction}','{$chq_number_tax}','{$pkg_number}','{$exp_type}', '{$exp_group}','{$code1}', '{$comment}','{$user_id}', '{$year_id}' ) ";
 		else if ($flag_sc === 1)			
-				$sql_2 = "INSERT INTO `journal_entries`(`journal_type`, `new`, `debit_count`, `credit_count`, `journal_date`, `voucher_number`, `description`, `source_fund`, `dli_type`, `component_number`, `category_number`, `payee_name`, `gross_amt`, `vat_deduction`, `it_deduction`, `sc_deduction`, `security_deduction`, `chq_number`, `pkg_number`, `exp_type`, `exp_group`, `code`, `user_id`, `year_id`) VALUES ('dv', '0', '1', '1', '{$journal_date}', '{$voucher_number}', '{$description}', '{$source_fund}', '{$dli_type}','{$component_number}','{$category_number}','13','{$amt_sc}','{$vat_deduction}','{$it_deduction}','{$sc_deduction}','{$security_deduction}','{$chq_number_tax}','{$pkg_number}','{$exp_type}', '{$exp_group}','{$code1}','{$user_id}', '{$year_id}' ) ";
+				$sql_2 = "INSERT INTO `journal_entries`(`journal_type`, `new`, `debit_count`, `credit_count`, `journal_date`, `voucher_number`, `description`, `source_fund`, `dli_type`, `component_number`, `category_number`, `payee_name`, `gross_amt`, `net_amt`, `vat_deduction`, `it_deduction`, `sc_deduction`, `security_deduction`, `chq_number`, `pkg_number`, `exp_type`, `exp_group`, `code`, `comment`, `user_id`, `year_id`) VALUES ('dv', '0', '1', '1', '{$journal_date}', '{$voucher_number}', '{$description}', '{$source_fund}', '{$dli_type}','{$component_number}','{$category_number}','13','{$amt_sc}','{$net_amt}','{$vat_deduction}','{$it_deduction}','{$sc_deduction}','{$security_deduction}','{$chq_number_tax}','{$pkg_number}','{$exp_type}', '{$exp_group}','{$code1}', '{$comment}','{$user_id}', '{$year_id}' ) ";
 				
 		
 		$save_2 = $this->conn->query($sql_2);
@@ -926,7 +1149,7 @@ function delete_voucher(){
 		}
 		
 		if ($flag_sd === 1) {
-				$sql_3 = "INSERT INTO `journal_entries`(`journal_type`, `new`, `debit_count`, `credit_count`, `journal_date`, `voucher_number`, `description`, `source_fund`, `dli_type`, `component_number`, `category_number`, `payee_name`, `gross_amt`, `vat_deduction`, `it_deduction`, `sc_deduction`, `security_deduction`, `chq_number`, `pkg_number`, `exp_type`, `exp_group`, `code`, `user_id`, `year_id`) VALUES ('dv', '0', '1', '1', '{$journal_date}', '{$voucher_number}', 'Security Deposit Payment', '{$source_fund}', '{$dli_type}','{$component_number}','{$category_number}','107','{$amt_sd}','{$vat_deduction}','{$it_deduction}','{$sc_deduction}','{$security_deduction}','{$chq_number_tax}','{$pkg_number}','{$exp_type}', '{$exp_group}','{$code1}','{$user_id}', '{$year_id}' ) ";
+				$sql_3 = "INSERT INTO `journal_entries`(`journal_type`, `new`, `debit_count`, `credit_count`, `journal_date`, `voucher_number`, `description`, `source_fund`, `dli_type`, `component_number`, `category_number`, `payee_name`, `gross_amt`, `net_amt`, `vat_deduction`, `it_deduction`, `sc_deduction`, `security_deduction`, `chq_number`, `pkg_number`, `exp_type`, `exp_group`, `code`, `comment`, `user_id`, `year_id`) VALUES ('dv', '0', '1', '1', '{$journal_date}', '{$voucher_number}', 'Security Deposit Payment', '{$source_fund}', '{$dli_type}','{$component_number}','{$category_number}','107','{$amt_sd}','{$net_amt}','{$vat_deduction}','{$it_deduction}','{$sc_deduction}','{$security_deduction}','{$chq_number_tax}','{$pkg_number}','{$exp_type}', '{$exp_group}','{$code1}', '{$comment}','{$user_id}', '{$year_id}' ) ";
 		
 				$save_3 = $this->conn->query($sql_3);
 				if($save_3){
@@ -941,7 +1164,7 @@ function delete_voucher(){
 		}
 		
 		if ($flag_com === 1) {
-				$sql_com = "INSERT INTO `journal_entries`(`journal_type`, `new`, `debit_count`, `credit_count`, `journal_date`, `voucher_number`, `description`, `source_fund`, `dli_type`, `component_number`, `category_number`, `payee_name`, `gross_amt`, `vat_deduction`, `it_deduction`, `sc_deduction`, `security_deduction`,  `chq_number`, `pkg_number`, `exp_type`, `exp_group`, `code`, `user_id`, `year_id`) VALUES ('dv', '0', '1', '1', '{$journal_date}', '{$voucher_number}', 'Commission Payment', '{$source_fund}', '{$dli_type}','{$component_number}','{$category_number}','64','{$amt_com}','{$vat_deduction}','{$it_deduction}','{$sc_deduction}','{$security_deduction}','{$chq_number_tax}','{$pkg_number}','{$exp_type}', '{$exp_group}','{$code1}','{$user_id}', '{$year_id}' ) ";
+				$sql_com = "INSERT INTO `journal_entries`(`journal_type`, `new`, `debit_count`, `credit_count`, `journal_date`, `voucher_number`, `description`, `source_fund`, `dli_type`, `component_number`, `category_number`, `payee_name`, `gross_amt`, `net_amt`,`vat_deduction`, `it_deduction`, `sc_deduction`, `security_deduction`,  `chq_number`, `pkg_number`, `exp_type`, `exp_group`, `code`, `comment`, `user_id`, `year_id`) VALUES ('dv', '0', '1', '1', '{$journal_date}', '{$voucher_number}', 'Commission Payment', '{$source_fund}', '{$dli_type}','{$component_number}','{$category_number}','64','{$amt_com}','{$net_amt}','{$vat_deduction}','{$it_deduction}','{$sc_deduction}','{$security_deduction}','{$chq_number_tax}','{$pkg_number}','{$exp_type}', '{$exp_group}','{$code1}', '{$comment}','{$user_id}', '{$year_id}' ) ";
 		
 				$save_com = $this->conn->query($sql_com);
 				if($save_com){
@@ -961,19 +1184,19 @@ function delete_voucher(){
 		
 		
 		if (($flag_vat === 1) && ($flag_it === 1) && ($flag_sc === 1)) 
-		$sql_2 = "INSERT INTO `journal_entries`(`journal_type`, `new`, `debit_count`, `credit_count`, `journal_date`, `voucher_number`, `description`, `source_fund`, `dli_type`, `component_number`, `category_number`, `pkg_number`, `exp_type`, `exp_group`, `code`, `user_id`, `year_id`) VALUES ('jv', '0', '1', '111', '{$journal_date}', '{$voucher_num_jv}', 'Adjustment of VAT, IT and SC with line expenditure', '{$source_fund}', '{$dli_type}','{$component_number}','{$category_number}','{$pkg_number}','', '','{$code2}','{$user_id}', '{$year_id}' ) ";
+		$sql_2 = "INSERT INTO `journal_entries`(`journal_type`, `new`, `debit_count`, `credit_count`, `journal_date`, `voucher_number`, `description`, `source_fund`, `dli_type`, `component_number`, `category_number`, `pkg_number`, `exp_type`, `exp_group`, `code`, `comment`, `user_id`, `year_id`) VALUES ('jv', '0', '1', '111', '{$journal_date}', '{$voucher_num_jv}', 'Adjustment of VAT, IT and SC with line expenditure', '{$source_fund}', '{$dli_type}','{$component_number}','{$category_number}','{$pkg_number}','', '','{$code2}', '{$comment}','{$user_id}', '{$year_id}' ) ";
 		else if (($flag_vat === 1) && ($flag_it === 1)) 
-				$sql_2 = "INSERT INTO `journal_entries`(`journal_type`, `new`, `debit_count`, `credit_count`, `journal_date`, `voucher_number`, `description`, `source_fund`, `dli_type`, `component_number`, `category_number`, `pkg_number`, `exp_type`, `exp_group`, `code`, `user_id`, `year_id`) VALUES ('jv', '0', '1', '11', '{$journal_date}', '{$voucher_num_jv}', 'Adjustment of VAT and IT with line expenditure', '{$source_fund}', '{$dli_type}','{$component_number}','{$category_number}','{$pkg_number}','', '','{$code2}','{$user_id}', '{$year_id}' ) ";
+				$sql_2 = "INSERT INTO `journal_entries`(`journal_type`, `new`, `debit_count`, `credit_count`, `journal_date`, `voucher_number`, `description`, `source_fund`, `dli_type`, `component_number`, `category_number`, `pkg_number`, `exp_type`, `exp_group`, `code`, `comment`, `user_id`, `year_id`) VALUES ('jv', '0', '1', '11', '{$journal_date}', '{$voucher_num_jv}', 'Adjustment of VAT and IT with line expenditure', '{$source_fund}', '{$dli_type}','{$component_number}','{$category_number}','{$pkg_number}','', '','{$code2}', '{$comment}','{$user_id}', '{$year_id}' ) ";
 		else if (($flag_vat === 1) && ($flag_sc === 1)) 
-				$sql_2 = "INSERT INTO `journal_entries`(`journal_type`, `new`, `debit_count`, `credit_count`, `journal_date`, `voucher_number`, `description`, `source_fund`, `dli_type`, `component_number`, `category_number`, `pkg_number`, `exp_type`, `exp_group`, `code`, `user_id`, `year_id`) VALUES ('jv', '0', '1', '11', '{$journal_date}', '{$voucher_num_jv}', 'Adjustment of VAT and SC with line expenditure', '{$source_fund}', '{$dli_type}','{$component_number}','{$category_number}','{$pkg_number}','', '','{$code2}','{$user_id}', '{$year_id}' ) ";
+				$sql_2 = "INSERT INTO `journal_entries`(`journal_type`, `new`, `debit_count`, `credit_count`, `journal_date`, `voucher_number`, `description`, `source_fund`, `dli_type`, `component_number`, `category_number`, `pkg_number`, `exp_type`, `exp_group`, `code`, `comment`, `user_id`, `year_id`) VALUES ('jv', '0', '1', '11', '{$journal_date}', '{$voucher_num_jv}', 'Adjustment of VAT and SC with line expenditure', '{$source_fund}', '{$dli_type}','{$component_number}','{$category_number}','{$pkg_number}','', '','{$code2}', '{$comment}','{$user_id}', '{$year_id}' ) ";
 		else if (($flag_sc === 1) && ($flag_it === 1)) 
-				$sql_2 = "INSERT INTO `journal_entries`(`journal_type`, `new`, `debit_count`, `credit_count`, `journal_date`, `voucher_number`, `description`, `source_fund`, `dli_type`, `component_number`, `category_number`, `pkg_number`, `exp_type`, `exp_group`, `code`, `user_id`, `year_id`) VALUES ('jv', '0', '1', '11', '{$journal_date}', '{$voucher_num_jv}', 'Adjustment of IT and SC with line expenditure', '{$source_fund}', '{$dli_type}','{$component_number}','{$category_number}','{$pkg_number}','', '','{$code2}','{$user_id}', '{$year_id}' ) ";
+				$sql_2 = "INSERT INTO `journal_entries`(`journal_type`, `new`, `debit_count`, `credit_count`, `journal_date`, `voucher_number`, `description`, `source_fund`, `dli_type`, `component_number`, `category_number`, `pkg_number`, `exp_type`, `exp_group`, `code`, `comment`, `user_id`, `year_id`) VALUES ('jv', '0', '1', '11', '{$journal_date}', '{$voucher_num_jv}', 'Adjustment of IT and SC with line expenditure', '{$source_fund}', '{$dli_type}','{$component_number}','{$category_number}','{$pkg_number}','', '','{$code2}', '{$comment}','{$user_id}', '{$year_id}' ) ";
 		else if ($flag_vat === 1)			
-				$sql_2 = "INSERT INTO `journal_entries`(`journal_type`, `new`, `debit_count`, `credit_count`, `journal_date`, `voucher_number`, `description`, `source_fund`, `dli_type`, `component_number`, `category_number`, `pkg_number`, `exp_type`, `exp_group`, `code`, `user_id`, `year_id`) VALUES ('jv', '0', '1', '1', '{$journal_date}', '{$voucher_num_jv}', 'Adjustment of VAT with line expenditure', '{$source_fund}', '{$dli_type}','{$component_number}','{$category_number}','{$pkg_number}','', '','{$code2}','{$user_id}', '{$year_id}' ) ";
+				$sql_2 = "INSERT INTO `journal_entries`(`journal_type`, `new`, `debit_count`, `credit_count`, `journal_date`, `voucher_number`, `description`, `source_fund`, `dli_type`, `component_number`, `category_number`, `pkg_number`, `exp_type`, `exp_group`, `code`, `comment`, `user_id`, `year_id`) VALUES ('jv', '0', '1', '1', '{$journal_date}', '{$voucher_num_jv}', 'Adjustment of VAT with line expenditure', '{$source_fund}', '{$dli_type}','{$component_number}','{$category_number}','{$pkg_number}','', '','{$code2}', '{$comment}','{$user_id}', '{$year_id}' ) ";
 		else if ($flag_it === 1)			
-				$sql_2 = "INSERT INTO `journal_entries`(`journal_type`, `new`, `debit_count`, `credit_count`, `journal_date`, `voucher_number`, `description`, `source_fund`, `dli_type`, `component_number`, `category_number`, `pkg_number`, `exp_type`, `exp_group`, `code`, `user_id`, `year_id`) VALUES ('jv', '0', '1', '1', '{$journal_date}', '{$voucher_num_jv}', 'Adjustment of IT with line expenditure', '{$source_fund}', '{$dli_type}','{$component_number}','{$category_number}','{$pkg_number}','', '','{$code2}','{$user_id}', '{$year_id}' ) ";
+				$sql_2 = "INSERT INTO `journal_entries`(`journal_type`, `new`, `debit_count`, `credit_count`, `journal_date`, `voucher_number`, `description`, `source_fund`, `dli_type`, `component_number`, `category_number`, `pkg_number`, `exp_type`, `exp_group`, `code`, `comment`, `user_id`, `year_id`) VALUES ('jv', '0', '1', '1', '{$journal_date}', '{$voucher_num_jv}', 'Adjustment of IT with line expenditure', '{$source_fund}', '{$dli_type}','{$component_number}','{$category_number}','{$pkg_number}','', '','{$code2}','{$comment}','{$user_id}', '{$year_id}' ) ";
 		else if ($flag_sc === 1)			
-				$sql_2 = "INSERT INTO `journal_entries`(`journal_type`, `new`, `debit_count`, `credit_count`, `journal_date`, `voucher_number`, `description`, `source_fund`, `dli_type`, `component_number`, `category_number`, `pkg_number`, `exp_type`, `exp_group`, `code`, `user_id`, `year_id`) VALUES ('jv', '0', '1', '1', '{$journal_date}', '{$voucher_num_jv}', 'Adjustment of SC with line expenditure', '{$source_fund}', '{$dli_type}','{$component_number}','{$category_number}','{$pkg_number}','', '','{$code2}','{$user_id}', '{$year_id}' ) ";
+				$sql_2 = "INSERT INTO `journal_entries`(`journal_type`, `new`, `debit_count`, `credit_count`, `journal_date`, `voucher_number`, `description`, `source_fund`, `dli_type`, `component_number`, `category_number`, `pkg_number`, `exp_type`, `exp_group`, `code`, `comment`, `user_id`, `year_id`) VALUES ('jv', '0', '1', '1', '{$journal_date}', '{$voucher_num_jv}', 'Adjustment of SC with line expenditure', '{$source_fund}', '{$dli_type}','{$component_number}','{$category_number}','{$pkg_number}','', '','{$code2}', '{$comment}','{$user_id}', '{$year_id}' ) ";
 		
 		
 		foreach($account_id as $k=>$v){
@@ -1036,7 +1259,7 @@ function delete_voucher(){
 		}
 		
 		if ($flag_sd === 1)	{		
-				$sql_4 = "INSERT INTO `journal_entries`(`journal_type`, `new`, `debit_count`, `credit_count`, `journal_date`, `voucher_number`, `description`, `source_fund`, `dli_type`, `component_number`, `category_number`, `pkg_number`, `exp_type`, `exp_group`, `code`, `user_id`, `year_id`) VALUES ('jv', '0', '1', '1', '{$journal_date}', '{$voucher_num_jv}', 'Adjustment of SD with line expenditure', '{$source_fund}', '{$dli_type}','{$component_number}','{$category_number}','{$pkg_number}','', '','{$code2}','{$user_id}', '{$year_id}' ) ";
+				$sql_4 = "INSERT INTO `journal_entries`(`journal_type`, `new`, `debit_count`, `credit_count`, `journal_date`, `voucher_number`, `description`, `source_fund`, `dli_type`, `component_number`, `category_number`, `pkg_number`, `exp_type`, `exp_group`, `code`, `comment`, `user_id`, `year_id`) VALUES ('jv', '0', '1', '1', '{$journal_date}', '{$voucher_num_jv}', 'Adjustment of SD with line expenditure', '{$source_fund}', '{$dli_type}','{$component_number}','{$category_number}','{$pkg_number}','', '','{$code2}','{$comment}','{$user_id}', '{$year_id}' ) ";
 				$save_5 = $this->conn->query($sql_4);
 				if($save_5){
 					$jid = !empty($id) ? $id : $this->conn->insert_id;
@@ -1050,7 +1273,7 @@ function delete_voucher(){
 		}
 		
 		if ($flag_com === 1){			
-				$sql_5 = "INSERT INTO `journal_entries`(`journal_type`, `new`, `debit_count`, `credit_count`, `journal_date`, `voucher_number`, `description`, `source_fund`, `dli_type`, `component_number`, `category_number`, `pkg_number`, `exp_type`, `exp_group`, `code`, `user_id`, `year_id`) VALUES ('jv', '0', '1', '1', '{$journal_date}', '{$voucher_num_jv}', 'Commission adjusted with line expenditure', '{$source_fund}', '{$dli_type}','{$component_number}','{$category_number}','{$pkg_number}','', '','{$code2}','{$user_id}', '{$year_id}' ) ";
+				$sql_5 = "INSERT INTO `journal_entries`(`journal_type`, `new`, `debit_count`, `credit_count`, `journal_date`, `voucher_number`, `description`, `source_fund`, `dli_type`, `component_number`, `category_number`, `pkg_number`, `exp_type`, `exp_group`, `code`, `comment`, `user_id`, `year_id`) VALUES ('jv', '0', '1', '1', '{$journal_date}', '{$voucher_num_jv}', 'Commission adjusted with line expenditure', '{$source_fund}', '{$dli_type}','{$component_number}','{$category_number}','{$pkg_number}','', '','{$code2}','{$comment}','{$user_id}', '{$year_id}' ) ";
 				$save_6 = $this->conn->query($sql_5);
 				if($save_6){
 					$jid = !empty($id) ? $id : $this->conn->insert_id;
