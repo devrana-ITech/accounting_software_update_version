@@ -123,8 +123,36 @@ if (($fy_id == 6) && ($qtr_id == 4)){
 	$qtr_name = 'Apr-Jun, 2026';
 }
 
+
+if (($fy_id == 7) && ($qtr_id == 1)){
+	$start = '2026-07-01';
+	$end = '2026-09-30';
+	$qtr_name = 'July-Sep, 2026';
+}
+if (($fy_id == 7) && ($qtr_id == 2)){
+	$start = '2026-10-01';
+	$end = '2026-12-31';
+	$qtr_name = 'Oct-Dec, 2026';
+}
+if (($fy_id == 7) && ($qtr_id == 3)){
+	$start = '2027-01-01';
+	$end = '2027-03-31';
+	$qtr_name = 'Jan-Mar, 2027';
+}
+if (($fy_id == 7) && ($qtr_id == 4)){
+	$start = '2027-04-01';
+	$end = '2027-06-30';
+	$qtr_name = 'Apr-Jun, 2027';
+}
+
+
+if ($fy_id == 7)
+	$start_ytd = '2026-07-01';
+
+
 if ($fy_id == 6)
 	$start_ytd = '2025-07-01';
+
 if ($fy_id == 5)
 	$start_ytd = '2024-07-01';
 

@@ -150,6 +150,35 @@ if (($fy_id == 6) && ($qtr_id == 4)){
 }
 
 
+
+if (($fy_id == 7) && ($qtr_id == 1)){
+	$start = '2026-07-01';
+	$end = '2026-09-30';
+	$qtr_name = 'July-Sep, 2026';
+}
+if (($fy_id == 7) && ($qtr_id == 2)){
+	$start = '2026-10-01';
+	$end = '2026-12-31';
+	$qtr_name = 'Oct-Dec, 2026';
+}
+if (($fy_id == 7) && ($qtr_id == 3)){
+	$start = '2027-01-01';
+	$end = '2027-03-31';
+	$qtr_name = 'Jan-Mar, 2027';
+}
+if (($fy_id == 7) && ($qtr_id == 4)){
+	$start = '2027-04-01';
+	$end = '2027-06-30';
+	$qtr_name = 'Apr-Jun, 2027';
+}
+
+
+
+
+if ($fy_id == 7)
+	$start_ytd = '2026-07-01';
+
+
 if ($fy_id == 6)
 	$start_ytd = '2025-07-01';
 
@@ -377,7 +406,7 @@ while($row_item = $item_list->fetch_assoc()){
 	if ($journals->num_rows > 0){
 		while($row = $journals->fetch_assoc()){
 		   if ($row['Crt'] != 0) {
-				$data .= '<tr><td class="cl1" sূtyle="padding: 3px;">'.$item_name.'</td>';
+				$data .= '<tr><td class="cl1" style="padding: 3px;">'.$item_name.'</td>';
 				$data .= '<td class="cl2" style="padding: 3px;">'.number_format($row['Crt']/1000000, 2).'</td>';
 				$data .= '<td class="cl3" style="padding: 3px;">'.number_format($row['Crt']/1000000, 2).'</td>';
 				$total_qtr_exp = $total_qtr_exp + $row['Crt'];

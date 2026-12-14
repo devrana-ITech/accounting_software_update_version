@@ -210,6 +210,44 @@ if (($fy_id == 6) && ($qtr_id == 4)){
 
 
 
+if (($fy_id == 7) && ($qtr_id == 1)){
+	$start = '2026-07-01';
+	$end = '2026-09-30';
+	$qtr_name = 'July-Sep, 2026';
+	
+	$f_c1_q_name = 'Oct-Dec, 2026';
+	$f_c2_q_name = 'Jan-Mar, 2026';
+	$f_combined_q_name = 'Oct 2025 to Mar 2026';
+}
+if (($fy_id == 7) && ($qtr_id == 2)){
+	$start = '2026-10-01';
+	$end = '2026-12-31';
+	$qtr_name = 'Oct-Dec, 2026';
+	
+	$f_c1_q_name = 'Jan-Mar, 2026';
+	$f_c2_q_name = 'Apr-Jun, 2026';
+	$f_combined_q_name = 'Jan 2026 to Jun 2026';
+}
+if (($fy_id == 7) && ($qtr_id == 3)){
+	$start = '2027-01-01';
+	$end = '2027-03-31';
+	$qtr_name = 'Jan-Mar, 2027';
+	
+	$f_c1_q_name = 'Apr-Jun, 2027';
+	$f_c2_q_name = 'Jul-Sep, 2027';
+	$f_combined_q_name = 'Apr 2027 to Sep 2027';
+}
+if (($fy_id == 7) && ($qtr_id == 4)){
+	$start = '2027-04-01';
+	$end = '2027-06-30';
+	$qtr_name = 'Apr-Jun, 2027';
+	
+	$f_c1_q_name = 'Jul-Sep, 2027';
+	$f_c2_q_name = 'Oct-Dec, 2027';
+	$f_combined_q_name = 'Jul 2026 to Dec 2027';
+}
+
+
 //////
 
 
