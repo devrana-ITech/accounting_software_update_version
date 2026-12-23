@@ -36,7 +36,7 @@ $stmt = $conn->prepare("
         a.name, SUM(je.dollar) AS dollar,
         journal_date,
         SUM(jt.amount) AS debit_amount,
-        jt.amount
+        max(jt.amount) as amount
     FROM journal_entries je
     INNER JOIN journal_items jt ON jt.journal_id = je.id
     INNER JOIN account_list a ON a.id = jt.account_id

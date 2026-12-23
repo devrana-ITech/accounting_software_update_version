@@ -369,23 +369,44 @@ updateDliType();
 	
 
 function net_pay() {
+    // var netpay = document.getElementById('debit');
+    // var n2 = document.getElementById('credit');
+    // var gross_amt = document.getElementById('gross_amt');
+
+    // var net_amt = parseFloat($('#net_amt').val()) || 0;
+    // var vat_deduction = parseFloat($('#vat_deduction').val()) || 0;
+    // var it_deduction = parseFloat($('#it_deduction').val()) || 0;
+    // var sc_deduction = parseFloat($('#sc_deduction').val()) || 0;
+    // var security_deduction = parseFloat($('#security_deduction').val()) || 0;
+    // var comm_deduction = parseFloat($('#comm_deduction').val()) || 0;
+
+    // var total = net_amt + vat_deduction + it_deduction +
+    //             sc_deduction + security_deduction + comm_deduction;
+
+    // netpay.value = total.toFixed(2);
+    // n2.value = total.toFixed(2);
+    // gross_amt.value = total.toFixed(2);
+
     var netpay = document.getElementById('debit');
-    var n2 = document.getElementById('credit');
-    var gross_amt = document.getElementById('gross_amt');
+var n2 = document.getElementById('credit');
+var gross_amt = document.getElementById('gross_amt');
 
-    var net_amt = parseFloat($('#net_amt').val()) || 0;
-    var vat_deduction = parseFloat($('#vat_deduction').val()) || 0;
-    var it_deduction = parseFloat($('#it_deduction').val()) || 0;
-    var sc_deduction = parseFloat($('#sc_deduction').val()) || 0;
-    var security_deduction = parseFloat($('#security_deduction').val()) || 0;
-    var comm_deduction = parseFloat($('#comm_deduction').val()) || 0;
+var net_amt = parseFloat($('#net_amt').val()) || 0;
+var vat_deduction = parseFloat($('#vat_deduction').val()) || 0;
+var it_deduction = parseFloat($('#it_deduction').val()) || 0;
+var sc_deduction = parseFloat($('#sc_deduction').val()) || 0;
+var security_deduction = parseFloat($('#security_deduction').val()) || 0;
+var comm_deduction = parseFloat($('#comm_deduction').val()) || 0;
 
-    var total = net_amt + vat_deduction + it_deduction +
-                sc_deduction + security_deduction + comm_deduction;
+var total = net_amt + vat_deduction + it_deduction +
+            sc_deduction + security_deduction + comm_deduction;
 
-    netpay.value = total.toFixed(2);
-    n2.value = total.toFixed(2);
-    gross_amt.value = total.toFixed(2);
+// Debit and Credit: Only net amount
+netpay.value = net_amt.toFixed(2);
+n2.value = net_amt.toFixed(2);
+
+// Gross Amount: Net + All deductions
+gross_amt.value = total.toFixed(2);
 }
 
 	/*

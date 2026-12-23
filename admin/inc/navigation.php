@@ -182,7 +182,7 @@
                     </li>
 					
 					 <li class="nav-item">
-                      <a href="<?php // echo base_url ?>admin/?page=report" class="nav-link text-light nav-report">
+                      <a href="<?php  echo base_url ?>admin/?page=report" class="nav-link text-light nav-report">
                         <i class="nav-icon fas fa-book"></i>
                         <p>
                           Cash Book, Ledger & TB
@@ -190,7 +190,7 @@
                       </a>
                     </li>
 					<li class="nav-item">
-                      <a href="<?php // echo base_url ?>admin/?page=vat" class="nav-link text-light nav-vat">
+                      <a href="<?php  echo base_url ?>admin/?page=vat" class="nav-link text-light nav-vat">
                         <i class="nav-icon fas fa-book"></i>
                         <p>
                           VAT & IT

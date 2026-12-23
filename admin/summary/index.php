@@ -722,6 +722,8 @@ $col_1_total = 0;
 $col_2_total = 0;
 $col_3_total = 0;
 $col_4_total = 0;
+$col_5_total = 0;
+$col_6_total = 0;
 
 
 // for FY2021-22
@@ -1144,23 +1146,86 @@ $journals = $conn->query("SELECT (case when sum(case when eg.id = 3 and group_id
 		}
 	}else $item_3_7 = 0;
 
+$journals = $conn->query("SELECT (case when sum(case when eg.id = 4 and group_id = 1 then jt.amount end) is null then 0 else sum(case when eg.id = 4 and group_id = 1 then jt.amount end) end) as Crt from `journal_entries` je inner join `journal_items` jt on je.id = jt.journal_id inner join exp_group eg on eg.id = je.exp_group WHERE year_id = 7 and eg.id = 4 and dli_type = 'Non-DLI' group by eg.id;");
+
+	if ($journals->num_rows > 0){
+		while($row = $journals->fetch_assoc()){
+			if ($row['Crt'] != 0) {
+				$item_4_7 = $row['Crt'];
+			} else{
+				$item_4_7 = 0;
+			}
+		}
+	}else $item_4_7 = 0;
+
+$journals = $conn->query("SELECT (case when sum(case when eg.id = 5 and group_id = 1 then jt.amount end) is null then 0 else sum(case when eg.id = 5 and group_id = 1 then jt.amount end) end) as Crt from `journal_entries` je inner join `journal_items` jt on je.id = jt.journal_id inner join exp_group eg on eg.id = je.exp_group WHERE year_id = 7 and eg.id = 5 and dli_type = 'Non-DLI' group by eg.id;");
+
+	if ($journals->num_rows > 0){
+		while($row = $journals->fetch_assoc()){
+			if ($row['Crt'] != 0) {
+				$item_5_7 = $row['Crt'];
+			} else{
+				$item_5_7 = 0;
+			}
+		}
+	}else $item_5_7 = 0;
+
+$journals = $conn->query("SELECT (case when sum(case when eg.id = 6 and group_id = 1 then jt.amount end) is null then 0 else sum(case when eg.id = 6 and group_id = 1 then jt.amount end) end) as Crt from `journal_entries` je inner join `journal_items` jt on je.id = jt.journal_id inner join exp_group eg on eg.id = je.exp_group WHERE year_id = 7 and eg.id = 6 and dli_type = 'Non-DLI' group by eg.id;");
+
+	if ($journals->num_rows > 0){
+		while($row = $journals->fetch_assoc()){
+			if ($row['Crt'] != 0) {
+				$item_6_7 = $row['Crt'];
+			} else{
+				$item_6_7 = 0;
+			}
+		}
+	}else $item_6_7 = 0;
+
+$journals = $conn->query("SELECT (case when sum(case when eg.id = 7 and group_id = 1 then jt.amount end) is null then 0 else sum(case when eg.id = 7 and group_id = 1 then jt.amount end) end) as Crt from `journal_entries` je inner join `journal_items` jt on je.id = jt.journal_id inner join exp_group eg on eg.id = je.exp_group WHERE year_id = 7 and eg.id = 7 and dli_type = 'Non-DLI' group by eg.id;");
+
+	if ($journals->num_rows > 0){
+		while($row = $journals->fetch_assoc()){
+			if ($row['Crt'] != 0) {
+				$item_7_7 = $row['Crt'];
+			} else{
+				$item_7_7 = 0;
+			}
+		}
+	}else $item_7_7 = 0;
+
+$journals = $conn->query("SELECT (case when sum(case when eg.id = 8 and group_id = 1 then jt.amount end) is null then 0 else sum(case when eg.id = 8 and group_id = 1 then jt.amount end) end) as Crt from `journal_entries` je inner join `journal_items` jt on je.id = jt.journal_id inner join exp_group eg on eg.id = je.exp_group WHERE year_id = 7 and eg.id = 8 and dli_type = 'Non-DLI' group by eg.id;");
+
+	if ($journals->num_rows > 0){
+		while($row = $journals->fetch_assoc()){
+			if ($row['Crt'] != 0) {
+				$item_8_7 = $row['Crt'];
+			} else{
+				$item_8_7 = 0;
+			}
+		}
+	}else $item_8_7 = 0;
+
 
 
 $item_1_total = $item_1_2 + $item_1_3 + $item_1_4 + $item_1_5 + $item_1_6 + $item_1_7;
 $item_2_total = $item_2_2 + $item_2_3 + $item_2_4 + $item_2_5 + $item_2_6 + $item_2_7;
 $item_3_total = $item_3_2 + $item_3_3 + $item_3_4 + $item_3_5 + $item_3_6 + $item_3_7;
-$item_4_total = $item_4_2 + $item_4_3 + $item_4_4;
-$item_5_total = $item_5_2 + $item_5_3 + $item_5_4;
-$item_6_total = $item_6_2 + $item_6_3 + $item_6_4;
-$item_7_total = $item_7_2 + $item_7_3 + $item_7_4;
-$item_8_total = $item_8_2 + $item_8_3 + $item_8_4;
+$item_4_total = $item_4_2 + $item_4_3 + $item_4_4 + $item_4_5 + $item_4_6 + $item_4_7;
+$item_5_total = $item_5_2 + $item_5_3 + $item_5_4 + $item_5_5 + $item_5_6 + $item_5_7;
+$item_6_total = $item_6_2 + $item_6_3 + $item_6_4 + $item_6_5 + $item_6_6 + $item_6_7;
+$item_7_total = $item_7_2 + $item_7_3 + $item_7_4 + $item_7_5 + $item_7_6 + $item_7_7;
+$item_8_total = $item_8_2 + $item_8_3 + $item_8_4 + $item_8_5 + $item_8_6 + $item_8_7;
 
 
 $col_1_total = $item_1_2 + $item_2_2 + $item_3_2 + $item_4_2 + $item_5_2 + $item_6_2 + $item_7_2 + $item_8_2;
 $col_2_total = $item_1_3 + $item_2_3 + $item_3_3 + $item_4_3 + $item_5_3 + $item_6_3 + $item_7_3 + $item_8_3;
 $col_3_total = $item_1_4 + $item_2_4 + $item_3_4 + $item_4_4 + $item_5_4 + $item_6_4 + $item_7_4 + $item_8_4;
+$col_4_total = $item_1_5 + $item_2_5 + $item_3_5 + $item_4_5 + $item_5_5 + $item_6_5 + $item_7_5 + $item_8_5;
+$col_5_total = $item_1_6 + $item_2_6 + $item_3_6 + $item_4_6 + $item_5_6 + $item_6_6 + $item_7_6 + $item_8_6;
+$col_6_total = $item_1_7 + $item_2_7 + $item_3_7 + $item_4_7 + $item_5_7 + $item_6_7 + $item_7_7 + $item_8_7;
 
-$col_4_total = $col_1_total + $col_2_total + $col_3_total;
+$col_7_total = $col_1_total + $col_2_total + $col_3_total + $col_4_total + $col_5_total + $col_6_total;
 
 ?>
 
@@ -1176,6 +1241,9 @@ $col_4_total = $col_1_total + $col_2_total + $col_3_total;
 				  <th class="cl4" style="background-color: #ffe6e6;"><b>2021-22</b></th>
 				  <th class="cl4" style="background-color: #ffe6e6;"><b>2022-23</b></th>
 				  <th class="cl4" style="background-color: #ffe6e6;"><b>2023-24</b></th>
+				  <th class="cl4" style="background-color: #ffe6e6;"><b>2024-25</b></th>
+				  <th class="cl4" style="background-color: #ffe6e6;"><b>2025-26</b></th>
+				  <th class="cl4" style="background-color: #ffe6e6;"><b>2026-27</b></th>
 				  <th class="cl4" style="background-color: #ffe6e6;"><b>Total</b></th>
 				</tr>
 			</thead>		  
@@ -1185,6 +1253,9 @@ $col_4_total = $col_1_total + $col_2_total + $col_3_total;
 				  <td class="cl4" style="background-color: #faf5fc;"><b><?php echo number_format($item_1_2, 2) ?></b></td>
 				  <td class="cl4" style="background-color: #faf5fc;"><b><?php echo number_format($item_1_3, 2) ?></b></td>
 				  <td class="cl4" style="background-color: #faf5fc;"><b><?php echo number_format($item_1_4, 2) ?></b></td>	  
+				  <td class="cl4" style="background-color: #faf5fc;"><b><?php echo number_format($item_1_5, 2) ?></b></td>	  
+				  <td class="cl4" style="background-color: #faf5fc;"><b><?php echo number_format($item_1_6, 2) ?></b></td>	  
+				  <td class="cl4" style="background-color: #faf5fc;"><b><?php echo number_format($item_1_7, 2) ?></b></td>	  
 				  <td class="cl4" style="background-color: #faf5fc;"><b><?php echo number_format($item_1_total, 2) ?></b></td>
 				</tr>
 				<tr>
@@ -1192,6 +1263,9 @@ $col_4_total = $col_1_total + $col_2_total + $col_3_total;
 				  <td class="cl4" style="background-color: #f2ebf5;"><b><?php echo number_format($item_2_2, 2) ?></b></td>
 				  <td class="cl4" style="background-color: #f2ebf5;"><b><?php echo number_format($item_2_3, 2) ?></b></td>
 				  <td class="cl4" style="background-color: #f2ebf5;"><b><?php echo number_format($item_2_4, 2) ?></b></td>	  
+				  <td class="cl4" style="background-color: #f2ebf5;"><b><?php echo number_format($item_2_5, 2) ?></b></td>	  
+				  <td class="cl4" style="background-color: #f2ebf5;"><b><?php echo number_format($item_2_6, 2) ?></b></td>	  
+				  <td class="cl4" style="background-color: #f2ebf5;"><b><?php echo number_format($item_2_7, 2) ?></b></td>	  
 				  <td class="cl4" style="background-color: #f2ebf5;"><b><?php echo number_format($item_2_total, 2) ?></b></td>
 				</tr>
 				<tr>
@@ -1199,6 +1273,9 @@ $col_4_total = $col_1_total + $col_2_total + $col_3_total;
 				  <td class="cl4" style="background-color: #faf5fc;"><b><?php echo number_format($item_3_2, 2) ?></b></td>
 				  <td class="cl4" style="background-color: #faf5fc;"><b><?php echo number_format($item_3_3, 2) ?></b></td>
 				  <td class="cl4" style="background-color: #faf5fc;"><b><?php echo number_format($item_3_4, 2) ?></b></td>	 
+				  <td class="cl4" style="background-color: #faf5fc;"><b><?php echo number_format($item_3_5, 2) ?></b></td>	 
+				  <td class="cl4" style="background-color: #faf5fc;"><b><?php echo number_format($item_3_6, 2) ?></b></td>	 
+				  <td class="cl4" style="background-color: #faf5fc;"><b><?php echo number_format($item_3_7, 2) ?></b></td>	 
 				  <td class="cl4" style="background-color: #faf5fc;"><b><?php echo number_format($item_3_total, 2) ?></b></td>
 				</tr>
 				<tr>
@@ -1206,6 +1283,9 @@ $col_4_total = $col_1_total + $col_2_total + $col_3_total;
 				  <td class="cl4" style="background-color: #f2ebf5;"><b><?php echo number_format($item_4_2, 2) ?></b></td>
 				  <td class="cl4" style="background-color: #f2ebf5;"><b><?php echo number_format($item_4_3, 2) ?></b></td>
 				  <td class="cl4" style="background-color: #f2ebf5;"><b><?php echo number_format($item_4_4, 2) ?></b></td>	  
+				  <td class="cl4" style="background-color: #f2ebf5;"><b><?php echo number_format($item_4_5, 2) ?></b></td>	  
+				  <td class="cl4" style="background-color: #f2ebf5;"><b><?php echo number_format($item_4_6, 2) ?></b></td>	  
+				  <td class="cl4" style="background-color: #f2ebf5;"><b><?php echo number_format($item_4_7, 2) ?></b></td>	  
 				  <td class="cl4" style="background-color: #f2ebf5;"><b><?php echo number_format($item_4_total, 2) ?></b></td>
 				</tr>
 				<tr>
@@ -1213,6 +1293,9 @@ $col_4_total = $col_1_total + $col_2_total + $col_3_total;
 				  <td class="cl4" style="background-color: #faf5fc;"><b><?php echo number_format($item_5_2, 2) ?></b></td>
 				  <td class="cl4" style="background-color: #faf5fc;"><b><?php echo number_format($item_5_3, 2) ?></b></td>
 				  <td class="cl4" style="background-color: #faf5fc;"><b><?php echo number_format($item_5_4, 2) ?></b></td>	  
+				  <td class="cl4" style="background-color: #faf5fc;"><b><?php echo number_format($item_5_5, 2) ?></b></td>	  
+				  <td class="cl4" style="background-color: #faf5fc;"><b><?php echo number_format($item_5_6, 2) ?></b></td>	  
+				  <td class="cl4" style="background-color: #faf5fc;"><b><?php echo number_format($item_5_7, 2) ?></b></td>	  
 				  <td class="cl4" style="background-color: #faf5fc;"><b><?php echo number_format($item_5_total, 2) ?></b></td>
 				</tr>
 				<tr>
@@ -1220,10 +1303,13 @@ $col_4_total = $col_1_total + $col_2_total + $col_3_total;
 				  <td class="cl4" style="background-color: #f2ebf5;"><b><?php echo number_format($item_6_2, 2) ?></b></td>
 				  <td class="cl4" style="background-color: #f2ebf5;"><b><?php echo number_format($item_6_3, 2) ?></b></td>
 				  <td class="cl4" style="background-color: #f2ebf5;"><b><?php echo number_format($item_6_4, 2) ?></b></td>	  
+				  <td class="cl4" style="background-color: #f2ebf5;"><b><?php echo number_format($item_6_5, 2) ?></b></td>	  
+				  <td class="cl4" style="background-color: #f2ebf5;"><b><?php echo number_format($item_6_6, 2) ?></b></td>	  
+				  <td class="cl4" style="background-color: #f2ebf5;"><b><?php echo number_format($item_6_7, 2) ?></b></td>	  
 				  <td class="cl4" style="background-color: #f2ebf5;"><b><?php echo number_format($item_6_total, 2) ?></b></td>
 				</tr>
 				<tr>
-				  <td class="cl3" style="background-color: #f4f5f2;" colspan="5"><b>g) Grants under Part 3.2(b)</b></td>
+				  <td class="cl3" style="background-color: #f4f5f2;" colspan="8"><b>g) Grants under Part 3.2(b)</b></td>
 				  
 				</tr>
 				<tr>
@@ -1231,6 +1317,9 @@ $col_4_total = $col_1_total + $col_2_total + $col_3_total;
 				  <td class="cl4" style="background-color: #faf5fc;"><b><?php echo number_format($item_7_2, 2) ?></b></td>
 				  <td class="cl4" style="background-color: #faf5fc;"><b><?php echo number_format($item_7_3, 2) ?></b></td>
 				  <td class="cl4" style="background-color: #faf5fc;"><b><?php echo number_format($item_7_4, 2) ?></b></td>	  
+				  <td class="cl4" style="background-color: #faf5fc;"><b><?php echo number_format($item_7_5, 2) ?></b></td>	  
+				  <td class="cl4" style="background-color: #faf5fc;"><b><?php echo number_format($item_7_6, 2) ?></b></td>	  
+				  <td class="cl4" style="background-color: #faf5fc;"><b><?php echo number_format($item_7_7, 2) ?></b></td>	  
 				  <td class="cl4" style="background-color: #faf5fc;"><b><?php echo number_format($item_7_total, 2) ?></b></td>
 				</tr>
 				<tr>
@@ -1238,6 +1327,9 @@ $col_4_total = $col_1_total + $col_2_total + $col_3_total;
 				  <td class="cl4" style="background-color: #f2ebf5;"><b><?php echo number_format($item_8_2, 2) ?></b></td>
 				  <td class="cl4" style="background-color: #f2ebf5;"><b><?php echo number_format($item_8_3, 2) ?></b></td>
 				  <td class="cl4" style="background-color: #f2ebf5;"><b><?php echo number_format($item_8_4, 2) ?></b></td>	  
+				  <td class="cl4" style="background-color: #f2ebf5;"><b><?php echo number_format($item_8_5, 2) ?></b></td>	  
+				  <td class="cl4" style="background-color: #f2ebf5;"><b><?php echo number_format($item_8_6, 2) ?></b></td>	  
+				  <td class="cl4" style="background-color: #f2ebf5;"><b><?php echo number_format($item_8_7, 2) ?></b></td>	  
 				  <td class="cl4" style="background-color: #f2ebf5;"><b><?php echo number_format($item_8_total, 2) ?></b></td>
 				</tr>
 				<tr>
@@ -1246,6 +1338,9 @@ $col_4_total = $col_1_total + $col_2_total + $col_3_total;
 				  <td class="cl4" style="background-color: #ffe6e6;"><b><?php echo number_format($col_2_total, 2) ?></b></td>
 				  <td class="cl4" style="background-color: #ffe6e6;"><b><?php echo number_format($col_3_total, 2) ?></b></td>
 				  <td class="cl4" style="background-color: #ffe6e6;"><b><?php echo number_format($col_4_total, 2) ?></b></td>
+				  <td class="cl4" style="background-color: #ffe6e6;"><b><?php echo number_format($col_5_total, 2) ?></b></td>
+				  <td class="cl4" style="background-color: #ffe6e6;"><b><?php echo number_format($col_6_total, 2) ?></b></td>
+				  <td class="cl4" style="background-color: #ffe6e6;"><b><?php echo number_format($col_7_total, 2) ?></b></td>
 				</tr>
 			</tbody>
 	   </table>
