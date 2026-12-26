@@ -113,7 +113,7 @@ function format_num($number){
 					?>
 					<tr>
 						<td class="text-center"><?= date("M d, Y", strtotime($row['journal_date'])) ?></td>
-						<td class="text-center"><?= $row['voucher_number'] ?></td>
+						<td class="text-center">Vou-<?= $row['voucher_number'] ?></td>
 						<td class="text-center"><?= $row['dli_type'] ?><br>Component - <?= $row['component_number'] ?></td>
 						<td class="text-center"><?= $row['net_amt'] ?></td>
 						
