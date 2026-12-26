@@ -75,8 +75,7 @@ WHERE je.year_id = ?
 GROUP BY
     a.id,
     a.acc_code,
-    a.name,
-    je.journal_date
+    a.name
 
 ORDER BY
     a.acc_code ASC;
