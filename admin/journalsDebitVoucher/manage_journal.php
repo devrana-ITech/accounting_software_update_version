@@ -698,8 +698,6 @@ function net_pay() {
     });
 
 		
-		
-		
         $('#uni_modal #journal-form').submit(function(e){
             e.preventDefault();
 			
