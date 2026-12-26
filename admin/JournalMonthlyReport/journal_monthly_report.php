@@ -47,59 +47,49 @@ $month_title = date("F Y", strtotime($month_start));
 
 
 $stmt = $conn->prepare("
-   SELECT
+SELECT
     a.acc_code,
     a.name,
     je.journal_date,
     SUM(je.dollar) AS dollar,
-    SUM(t.amount) AS debit_amount
+    SUM(
+        CASE
+            WHEN je.net_amt IS NOT NULL THEN jt.amount
+            ELSE 0
+        END
+    ) AS debit_amount
+
 FROM journal_entries je
 
-INNER JOIN (
-    SELECT
-        jt1.journal_id,
-        jt1.account_id,
-        jt1.amount
-    FROM journal_items jt1
-    INNER JOIN (
-        SELECT
-            je2.journal_date,
-            jt2.account_id,
-            MAX(jt2.id) AS last_id
-        FROM journal_items jt2
-        INNER JOIN journal_entries je2
-            ON je2.id = jt2.journal_id
-        WHERE jt2.group_id = 1
-          AND je2.year_id = ?
-          AND je2.dli_type = ?
-          AND je2.journal_date BETWEEN ? AND ?
-        GROUP BY
-            je2.journal_date,
-            jt2.account_id
-    ) latest ON latest.last_id = jt1.id
-) t ON t.journal_id = je.id
+INNER JOIN journal_items jt
+    ON jt.journal_id = je.id
 
 INNER JOIN account_list a
-    ON a.id = t.account_id
+    ON a.id = jt.account_id
 
 WHERE je.year_id = ?
   AND je.dli_type = ?
   AND je.journal_date BETWEEN ? AND ?
-     GROUP BY a.id, a.acc_code
-    ORDER BY a.acc_code ASC;
+  AND jt.group_id = 1
+
+GROUP BY
+    a.id,
+    a.acc_code,
+    a.name,
+    je.journal_date
+
+ORDER BY
+    a.acc_code ASC;
 ");
 
 $stmt->bind_param(
-    "isssisss",
-    $year_id,
-    $d_type,
-    $month_start,
-    $month_end,
+    "isss",
     $year_id,
     $d_type,
     $month_start,
     $month_end
 );
+
 $stmt->execute();
 $result = $stmt->get_result();
 
