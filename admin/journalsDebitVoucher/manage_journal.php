@@ -159,7 +159,7 @@ tr
                 </select>
             </div>
 			<div class="col-md-2 form-group">
-                Net Amount<input style="background-color: #f0dcf7;" type="number" id="net_amt" name="net_amt" class="form-control form-control-sm rounded-0" value="<?= isset($net_amt) ? $net_amt : "0" ?>" onkeyup="net_pay()" required>
+                Net Amount<input style="background-color: #f0dcf7;" type="number" id="net_amt" name="net_amt" class="form-control form-control-sm rounded-0" value="<?= isset($net_amt) ? $net_amt : "" ?>" onkeyup="net_pay()" required>
             </div>
 			<div class="col-md-2 form-group">
                 Dollar<input style="background-color: #f0dcf7;" type="number" id="dollar" name="dollar" class="form-control form-control-sm rounded-0" value="<?= isset($dollar) ? $dollar : "0" ?>"  required>
@@ -388,25 +388,25 @@ function net_pay() {
     // gross_amt.value = total.toFixed(2);
 
     var netpay = document.getElementById('debit');
-var n2 = document.getElementById('credit');
-var gross_amt = document.getElementById('gross_amt');
+    var n2 = document.getElementById('credit');
+    var gross_amt = document.getElementById('gross_amt');
 
-var net_amt = parseFloat($('#net_amt').val()) || 0;
-var vat_deduction = parseFloat($('#vat_deduction').val()) || 0;
-var it_deduction = parseFloat($('#it_deduction').val()) || 0;
-var sc_deduction = parseFloat($('#sc_deduction').val()) || 0;
-var security_deduction = parseFloat($('#security_deduction').val()) || 0;
-var comm_deduction = parseFloat($('#comm_deduction').val()) || 0;
+    var net_amt = parseFloat($('#net_amt').val()) || 0;
+    var vat_deduction = parseFloat($('#vat_deduction').val()) || 0;
+    var it_deduction = parseFloat($('#it_deduction').val()) || 0;
+    var sc_deduction = parseFloat($('#sc_deduction').val()) || 0;
+    var security_deduction  = parseFloat($('#security_deduction').val()) || 0;
+    var comm_deduction = parseFloat($('#comm_deduction').val()) || 0;
 
-var total = net_amt + vat_deduction + it_deduction +
-            sc_deduction + security_deduction + comm_deduction;
+    var total = net_amt + vat_deduction + it_deduction +
+                sc_deduction + security_deduction + comm_deduction;
 
-// Debit and Credit: Only net amount
-netpay.value = net_amt.toFixed(2);
-n2.value = net_amt.toFixed(2);
+    // Debit and Credit: Only net amount
+    netpay.value = net_amt.toFixed(2);
+    n2.value = net_amt.toFixed(2);
 
-// Gross Amount: Net + All deductions
-gross_amt.value = total.toFixed(2);
+    // Gross Amount: Net + All deductions
+    gross_amt.value = total.toFixed(2);
 }
 
 	/*
@@ -460,130 +460,243 @@ gross_amt.value = total.toFixed(2);
 			location.reload();
 		})
 		
-        $('#add_to_list').click(function(){
-            var account_id = $('#account_id').val()
-            var group_iddebit = $('#group_iddebit').val() //=1
-			var group_idcredit = $('#group_idcredit').val() //=4
-			var gr_id = $('#gr_id').val()
-            var debit = $('#debit').val()
-			var credit = $('#credit').val()
+        // $('#add_to_list').click(function(){
+        //     var account_id = $('#account_id').val()
+        //     var group_iddebit = $('#group_iddebit').val() //=1
+		// 	var group_idcredit = $('#group_idcredit').val() //=4
+		// 	var gr_id = $('#gr_id').val()
+        //     var debit = $('#debit').val()
+		// 	var credit = $('#credit').val()
 						
-            var account_data = !!account[account_id] ? account[account_id] : {};
-            var group_data = !!group[gr_id] ? group[gr_id] : {};
+        //     var account_data = !!account[account_id] ? account[account_id] : {};
+        //     var group_data = !!group[gr_id] ? group[gr_id] : {};
 			
-			var newValue = 1;
+		// 	var newValue = 1;
 			
 			
 			
-			if (((account_id>=51 && account_id<=52) || (account_id==99)) && ((gr_id>=51 && gr_id<=52) || (gr_id==99))){
-				$('#new').val(newValue);
-			}
+		// 	if (((account_id>=51 && account_id<=52) || (account_id==99)) && ((gr_id>=51 && gr_id<=52) || (gr_id==99))){
+		// 		$('#new').val(newValue);
+		// 	}
 			
-			if((debit > 0) && (credit > 0)) {
-				debit_count = debit_count + 1;
-				$('#debit_count').val(debit_count);
+		// 	if((debit > 0) && (credit > 0)) {
+		// 		debit_count = debit_count + 1;
+		// 		$('#debit_count').val(debit_count);
 				
 				
-				if (gr_id == null){
-					alert("Please select source of fund!");
-					return false;
-				}
-				if (account_id == null){
-					alert("Please select account!");
-					return false;
-				}
+		// 		if (gr_id == null){
+		// 			alert("Please select source of fund!");
+		// 			return false;
+		// 		}
+		// 		if (account_id == null){
+		// 			alert("Please select account!");
+		// 			return false;
+		// 		}
 				
 				
-				var amount = $('#debit').val()
-				var tr = $($('noscript#item-clone').html()).clone()
-				tr.find('input[name="account_id[]"]').val(account_id)
-				tr.find('input[name="group_id[]"]').val(group_idcredit)
-				tr.find('input[name="amount[]"]').val(amount)
+		// 		var amount = $('#debit').val()
+		// 		var tr = $($('noscript#item-clone').html()).clone()
+		// 		tr.find('input[name="account_id[]"]').val(account_id)
+		// 		tr.find('input[name="group_id[]"]').val(group_idcredit)
+		// 		tr.find('input[name="amount[]"]').val(amount)
 				
-				tr.find('.account').text(!!account_data.name ? account_data.name : "N/A")
-                tr.find('.debit_amount').text(parseFloat(amount).toLocaleString('en-US',{style:'decimal'}))
+		// 		tr.find('.account').text(!!account_data.name ? account_data.name : "N/A")
+        //         tr.find('.debit_amount').text(parseFloat(amount).toLocaleString('en-US',{style:'decimal'}))
 				 
-				$('#account_list').append(tr)
+		// 		$('#account_list').append(tr)
 				
-				credit_count = credit_count + 1;
-				$('#credit_count').val(credit_count);
+		// 		credit_count = credit_count + 1;
+		// 		$('#credit_count').val(credit_count);
 				 
-				var amount = $('#credit').val()
-				var tr = $($('noscript#item-clone').html()).clone()
-				tr.find('input[name="account_id[]"]').val(gr_id)
-				tr.find('input[name="group_id[]"]').val(group_iddebit)
-				tr.find('input[name="amount[]"]').val(amount)
+		// 		var amount = $('#credit').val()
+		// 		var tr = $($('noscript#item-clone').html()).clone()
+		// 		tr.find('input[name="account_id[]"]').val(gr_id)
+		// 		tr.find('input[name="group_id[]"]').val(group_iddebit)
+		// 		tr.find('input[name="amount[]"]').val(amount)
 				
-				tr.find('.group').text(!!group_data.name ? group_data.name : "N/A")
-                tr.find('.credit_amount').text(parseFloat(amount).toLocaleString('en-US',{style:'decimal'}))
-				$('#account_list').append(tr)
+		// 		tr.find('.group').text(!!group_data.name ? group_data.name : "N/A")
+        //         tr.find('.credit_amount').text(parseFloat(amount).toLocaleString('en-US',{style:'decimal'}))
+		// 		$('#account_list').append(tr)
 				
-			}
+		// 	}
 			
-			if((debit > 0) && (credit == "")) {
-				debit_count = debit_count + 1;
-				$('#debit_count').val(debit_count);
-				if (account_id == null){
-					alert("Please select account!");
-					return false;
-				}
-				var amount = $('#debit').val()
-				var tr = $($('noscript#item-clone').html()).clone()
-				tr.find('input[name="account_id[]"]').val(account_id)
-				tr.find('input[name="group_id[]"]').val(group_idcredit)
-				tr.find('input[name="amount[]"]').val(amount)
+		// 	if((debit > 0) && (credit == "")) {
+		// 		debit_count = debit_count + 1;
+		// 		$('#debit_count').val(debit_count);
+		// 		if (account_id == null){
+		// 			alert("Please select account!");
+		// 			return false;
+		// 		}
+		// 		var amount = $('#debit').val()
+		// 		var tr = $($('noscript#item-clone').html()).clone()
+		// 		tr.find('input[name="account_id[]"]').val(account_id)
+		// 		tr.find('input[name="group_id[]"]').val(group_idcredit)
+		// 		tr.find('input[name="amount[]"]').val(amount)
 				
-				tr.find('.account').text(!!account_data.name ? account_data.name : "N/A")
-                tr.find('.debit_amount').text(parseFloat(amount).toLocaleString('en-US',{style:'decimal'}))
+		// 		tr.find('.account').text(!!account_data.name ? account_data.name : "N/A")
+        //         tr.find('.debit_amount').text(parseFloat(amount).toLocaleString('en-US',{style:'decimal'}))
 				
-				$('#account_list').append(tr)
+		// 		$('#account_list').append(tr)
 				
-			}
-			if((credit > 0) && (debit == "")) {
-				credit_count = credit_count + 1;
-				$('#credit_count').val(credit_count);
-				if (gr_id == null){
-					alert("Please select source of fund!");
-					return false;
-				}
-				var amount = $('#credit').val()
-				var tr = $($('noscript#item-clone').html()).clone()
-				tr.find('input[name="account_id[]"]').val(gr_id)
-				tr.find('input[name="group_id[]"]').val(group_iddebit)
-				tr.find('input[name="amount[]"]').val(amount)
+		// 	}
+		// 	if((credit > 0) && (debit == "")) {
+		// 		credit_count = credit_count + 1;
+		// 		$('#credit_count').val(credit_count);
+		// 		if (gr_id == null){
+		// 			alert("Please select source of fund!");
+		// 			return false;
+		// 		}
+		// 		var amount = $('#credit').val()
+		// 		var tr = $($('noscript#item-clone').html()).clone()
+		// 		tr.find('input[name="account_id[]"]').val(gr_id)
+		// 		tr.find('input[name="group_id[]"]').val(group_iddebit)
+		// 		tr.find('input[name="amount[]"]').val(amount)
 				
-				tr.find('.group').text(!!group_data.name ? group_data.name : "N/A")
-                tr.find('.credit_amount').text(parseFloat(amount).toLocaleString('en-US',{style:'decimal'}))
-				$('#account_list').append(tr)
+		// 		tr.find('.group').text(!!group_data.name ? group_data.name : "N/A")
+        //         tr.find('.credit_amount').text(parseFloat(amount).toLocaleString('en-US',{style:'decimal'}))
+		// 		$('#account_list').append(tr)
 				
-			}
+		// 	}
 			
-			tr.find('.delete-row').click(function(){
-					var acc = $(this).closest('tr').find('.account').text()
-					if (acc != "") {
-						debit_count = debit_count - 1;
-						$('#debit_count').val(debit_count);
-						//alert(debit_count);
-					}
-					var gr = $(this).closest('tr').find('.group').text()
-					if (gr != "") {
-						credit_count = credit_count - 1;
-						$('#credit_count').val(credit_count);
-						//alert(credit_count);
-					}
-                    $(this).closest('tr').remove()
-                    cal_tb()
-                })
+		// 	tr.find('.delete-row').click(function(){
+		// 			var acc = $(this).closest('tr').find('.account').text()
+		// 			if (acc != "") {
+		// 				debit_count = debit_count - 1;
+		// 				$('#debit_count').val(debit_count);
+		// 				//alert(debit_count);
+		// 			}
+		// 			var gr = $(this).closest('tr').find('.group').text()
+		// 			if (gr != "") {
+		// 				credit_count = credit_count - 1;
+		// 				$('#credit_count').val(credit_count);
+		// 				//alert(credit_count);
+		// 			}
+        //             $(this).closest('tr').remove()
+        //             cal_tb()
+        //         })
 				
 				
 				
-            cal_tb()
-            $('#account_id').val('').trigger('change')
-            $('#gr_id').val('').trigger('change')
-			$('#debit').val('').trigger('change')
-			$('#credit').val('').trigger('change')
-        })
+        //     cal_tb()
+        //     $('#account_id').val('').trigger('change')
+        //     $('#gr_id').val('').trigger('change')
+		// 	$('#debit').val('').trigger('change')
+		// 	$('#credit').val('').trigger('change')
+        // })
 		
+
+
+    $('#add_to_list').click(function(){
+
+        var account_id = $('#account_id').val();
+        var group_iddebit = $('#group_iddebit').val();
+        var group_idcredit = $('#group_idcredit').val();
+        var gr_id = $('#gr_id').val();
+
+        var debit = $('#debit').val();
+        var credit = $('#credit').val();
+
+        var account_data = !!account[account_id] ? account[account_id] : {};
+        var group_data = !!group[gr_id] ? group[gr_id] : {};
+
+        var newValue = 1;
+
+        if (((account_id >= 51 && account_id <= 52) || account_id == 99) &&
+            ((gr_id >= 51 && gr_id <= 52) || gr_id == 99)) {
+            $('#new').val(newValue);
+        }
+
+        // Empty value হলে 0 ধরা হবে
+        debit = debit === '' ? 0 : parseFloat(debit);
+        credit = credit === '' ? 0 : parseFloat(credit);
+
+        if (isNaN(debit) || isNaN(credit)) {
+            alert("Please enter valid Debit and Credit amount!");
+            return false;
+        }
+
+        if (gr_id == null || gr_id == '') {
+            alert("Please select source of fund!");
+            return false;
+        }
+
+        if (account_id == null || account_id == '') {
+            alert("Please select account!");
+            return false;
+        }
+
+        // Debit Entry
+        debit_count = debit_count + 1;
+        $('#debit_count').val(debit_count);
+
+        var tr = $($('noscript#item-clone').html()).clone();
+
+        tr.find('input[name="account_id[]"]').val(account_id);
+        tr.find('input[name="group_id[]"]').val(group_idcredit);
+        tr.find('input[name="amount[]"]').val(debit.toFixed(2));
+
+        tr.find('.account').text(!!account_data.name ? account_data.name : "N/A");
+
+        tr.find('.debit_amount').text(
+            debit.toLocaleString('en-US', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            })
+        );
+
+        $('#account_list tbody').append(tr);
+
+        // Credit Entry
+        credit_count = credit_count + 1;
+        $('#credit_count').val(credit_count);
+
+        var tr2 = $($('noscript#item-clone').html()).clone();
+
+        tr2.find('input[name="account_id[]"]').val(gr_id);
+        tr2.find('input[name="group_id[]"]').val(group_iddebit);
+        tr2.find('input[name="amount[]"]').val(credit.toFixed(2));
+
+        tr2.find('.group').text(!!group_data.name ? group_data.name : "N/A");
+
+        tr2.find('.credit_amount').text(
+            credit.toLocaleString('en-US', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            })
+        );
+
+        $('#account_list tbody').append(tr2);
+
+        // Delete Row
+        tr.add(tr2).find('.delete-row').click(function(){
+
+            var acc = $(this).closest('tr').find('.account').text();
+
+            if (acc != "") {
+                debit_count--;
+                $('#debit_count').val(debit_count);
+            }
+
+            var gr = $(this).closest('tr').find('.group').text();
+
+            if (gr != "") {
+                credit_count--;
+                $('#credit_count').val(credit_count);
+            }
+
+            $(this).closest('tr').remove();
+            cal_tb();
+        });
+
+        cal_tb();
+
+        $('#account_id').val('').trigger('change');
+        $('#gr_id').val('').trigger('change');
+        $('#debit').val('').trigger('change');
+        $('#credit').val('').trigger('change');
+
+    });
+
 		
 		
 		
